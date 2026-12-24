@@ -402,7 +402,7 @@
     const CLOUD_CONFIG = {
       enabled: true,
       url: "https://encjburwdsyrttjdqaf.supabase.co",
-      anonKey: "ВСТАВЬ_СЮДА_PUBLISHABLE_KEY",
+      anonKey: "sb_publishable_5iDiO-6UY52CDinO6-Sg2g_W_GS1Dse",
       table: "plans"
     };
     const YEARS = [2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035];
@@ -418,7 +418,6 @@
     const KEY_AUTHOR = "spaces_planner_author_v1";
     const KEY_CODE = "spaces_planner_code_v1";
 
-    // Подхватываем код семьи из ссылки вида ?code=БАЙДАН
     const urlCode = new URLSearchParams(location.search).get("code");
     if (urlCode && urlCode.trim()) {
       localStorage.setItem(KEY_CODE, urlCode.trim().toUpperCase());
@@ -429,6 +428,7 @@
     let period = "day";
     let portal = "mine";
     let yearsOpen = false;
+    let cloudStatus = "Локальный режим";
 
     function loadPlans() {
       try { return JSON.parse(localStorage.getItem(KEY_STATE) || "[]"); }
@@ -439,7 +439,7 @@
     function getCode() {
       let c = localStorage.getItem(KEY_CODE);
       if (!c) { c = "FAM-" + Math.floor(1000 + Math.random() * 9000); localStorage.setItem(KEY_CODE, c); }
-      return c;
+      return c.toUpperCase();
     }
 
     function openIdentity() {
@@ -504,6 +504,7 @@
       plans.unshift(item);
       savePlans();
       await syncUpsert(item);
+      await syncFetch();
       render();
     }
 
@@ -535,6 +536,7 @@
       item.family_code = getCode();
       savePlans();
       await syncUpsert(item);
+      await syncFetch();
       render();
     }
 
@@ -546,28 +548,43 @@
     }
 
     function cloudReady() {
-      return CLOUD_CONFIG.enabled && CLOUD_CONFIG.url && CLOUD_CONFIG.anonKey && !CLOUD_CONFIG.anonKey.includes("ВСТАВЬ_");
+      return Boolean(CLOUD_CONFIG.enabled && CLOUD_CONFIG.url && CLOUD_CONFIG.anonKey);
     }
 
     async function syncFetch() {
-      if (!cloudReady()) return;
+      if (!cloudReady()) {
+        cloudStatus = "Локальный режим";
+        render();
+        return;
+      }
       try {
-        const res = await fetch(`${CLOUD_CONFIG.url}/rest/v1/${CLOUD_CONFIG.table}?family_code=eq.${encodeURIComponent(getCode())}&shared=eq.true&select=*`, {
+        const code = encodeURIComponent(getCode());
+        const res = await fetch(`${CLOUD_CONFIG.url}/rest/v1/${CLOUD_CONFIG.table}?family_code=eq.${code}&shared=eq.true&select=*`, {
           headers: { apikey: CLOUD_CONFIG.anonKey, Authorization: `Bearer ${CLOUD_CONFIG.anonKey}` }
         });
-        if (!res.ok) return;
+        if (!res.ok) {
+          cloudStatus = `Ошибка базы (${res.status})`;
+          render();
+          return;
+        }
         const rows = await res.json();
-        const priv = plans.filter(p => !p.shared);
-        plans = [...rows, ...priv];
+        const byId = new Map();
+        for (const p of plans.filter(p => !p.shared)) byId.set(p.id, p);
+        for (const r of rows) byId.set(r.id, { ...r, family_code: (r.family_code || getCode()).toUpperCase() });
+        plans = Array.from(byId.values());
         savePlans();
+        cloudStatus = "Общая база активна";
         render();
-      } catch {}
+      } catch {
+        cloudStatus = "Нет связи с базой";
+        render();
+      }
     }
 
     async function syncUpsert(item) {
       if (!cloudReady()) return;
       try {
-        await fetch(`${CLOUD_CONFIG.url}/rest/v1/${CLOUD_CONFIG.table}?on_conflict=id`, {
+        const res = await fetch(`${CLOUD_CONFIG.url}/rest/v1/${CLOUD_CONFIG.table}?on_conflict=id`, {
           method: "POST",
           headers: {
             apikey: CLOUD_CONFIG.anonKey,
@@ -577,7 +594,10 @@
           },
           body: JSON.stringify(item)
         });
-      } catch {}
+        if (!res.ok) cloudStatus = `Ошибка записи (${res.status})`;
+      } catch {
+        cloudStatus = "Нет связи с базой";
+      }
     }
 
     async function syncDelete(id) {
@@ -605,12 +625,12 @@
     }
 
     function esc(s) {
-      return s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+      return String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
     }
 
     function render() {
       const code = getCode();
-      document.getElementById("sync-label").textContent = cloudReady() ? "Общая база активна" : "Локальный режим";
+      document.getElementById("sync-label").textContent = cloudStatus;
       document.getElementById("ui-author").textContent = getAuthor() || "Гость";
       document.getElementById("ui-code").textContent = code;
       document.getElementById("banner-code").textContent = code;
@@ -639,7 +659,12 @@
           ? "Общие записи родных. Кнопка «Убрать» отзывает план из общего списка."
           : "Личные записи. Нажми «Отметить», чтобы поставить отметку и запустить фантики.";
 
-      const rows = plans.filter(p => p.period === period && (portal === "family" ? (p.shared && (p.family_code || code) === code) : true));
+      const rows = plans.filter(p =>
+        p.period === period &&
+        (portal === "family"
+          ? (p.shared && (p.family_code || code).toUpperCase() === code)
+          : true)
+      );
       const list = document.getElementById("plan-list");
       if (!rows.length) {
         list.innerHTML = `<div class="empty">Пока записей нет — добавь первый план выше.</div>`;
@@ -668,7 +693,7 @@
               <div class="item-text ${item.done && portal !== "family" ? "done" : ""}">${esc(item.text)}</div>
               <div class="item-meta">
                 <span class="tag">${esc(item.author)}</span>
-                <span class="tag">${esc(item.family_code || code)}</span>
+                <span class="tag">${esc((item.family_code || code).toUpperCase())}</span>
                 <span class="tag">${item.shared ? "В семье" : "Только у меня"}</span>
               </div>
             </div>
