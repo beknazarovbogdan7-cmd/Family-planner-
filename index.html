@@ -6,146 +6,469 @@
   <title>Spaces Planner · Семейный Планировщик</title>
   <style>
     :root {
+      --stone: #8e857a;
       --sand: #f4efe8;
       --glass: rgba(247, 244, 239, 0.78);
-      --glass-strong: rgba(255, 253, 249, 0.92);
+      --glass-strong: rgba(255, 253, 249, 0.94);
       --ink: #1b1917;
       --muted: #6b645c;
       --dark-pill: #1c1b19;
+      --line: rgba(120, 108, 94, 0.16);
+      --margins: rgba(180, 96, 86, 0.35);
       --border: rgba(255, 255, 255, 0.65);
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0; min-height: 100vh;
+      margin: 0;
+      min-height: 100vh;
       font-family: "Inter", "Segoe UI", system-ui, sans-serif;
       color: var(--ink);
-      background: linear-gradient(155deg, #b8ada0 0%, #8f867b 45%, #57524c 100%);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255,250,242,0.28), transparent 45%),
+        linear-gradient(155deg, #b8ada0 0%, var(--stone) 48%, #57524c 100%);
       padding: 20px;
     }
     .frame {
-      max-width: 1120px; margin: 0 auto; padding: 20px; border-radius: 28px;
-      background: var(--glass); border: 1px solid var(--border);
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 22px;
+      border-radius: 30px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(24, 21, 18, 0.25);
     }
-    .top { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .pill-bar { display: inline-flex; gap: 6px; padding: 5px; border-radius: 999px; background: rgba(255,255,255,0.65); }
-    .pill-btn { border: none; border-radius: 999px; padding: 8px 16px; font-weight: 600; cursor: pointer; background: transparent; }
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .brand-title {
+      font-size: 18px;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+    }
+    .status-line {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .pill-bar, .period-bar {
+      display: inline-flex;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.68);
+    }
+    .pill-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      color: var(--ink);
+    }
     .pill-btn.active { background: var(--dark-pill); color: #fff; }
-    .chip { display: inline-flex; gap: 8px; align-items: center; padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,0.75); font-size: 13px; }
-    .chip button, .btn { border: none; border-radius: 999px; padding: 8px 14px; font-weight: 600; cursor: pointer; background: var(--dark-pill); color: #fff; }
-    .paper {
-      padding: 24px; border-radius: 24px; background: var(--sand);
-      border: 1px solid rgba(255,255,255,0.8);
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .chip {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.78);
+      font-size: 13px;
     }
-    .composer { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin: 16px 0; }
-    .composer input { padding: 12px 16px; border-radius: 999px; border: 1px solid rgba(28,27,25,0.2); font-size: 15px; }
+    .chip button, .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--dark-pill);
+      color: #fff;
+    }
+    .btn-light { background: rgba(28,27,25,0.12); color: var(--ink); }
+    .btn-warn { background: #8c4a3c; color: #fff; }
+    .paper {
+      position: relative;
+      padding: 26px 26px 26px 46px;
+      border-radius: 24px;
+      background:
+        linear-gradient(90deg, transparent 36px, var(--margins) 36px, var(--margins) 38px, transparent 38px),
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 35px, var(--line) 35px, var(--line) 36px),
+        var(--sand);
+      border: 1px solid rgba(255,255,255,0.85);
+    }
+    .paper-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .controls-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .year-select {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(28,27,25,0.2);
+      background: rgba(255,253,249,0.92);
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .composer {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto auto;
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+    @media (max-width: 860px) {
+      .composer { grid-template-columns: 1fr; }
+      .paper { padding: 20px 18px 20px 34px; }
+    }
+    .composer input, .composer select {
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(28,27,25,0.2);
+      background: rgba(255,253,249,0.94);
+      font-size: 15px;
+      color: var(--ink);
+    }
+    .share-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: rgba(255,253,249,0.84);
+      font-size: 13px;
+      white-space: nowrap;
+      height: 44px;
+    }
     .list { display: flex; flex-direction: column; gap: 10px; }
-    .item { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 18px; background: var(--glass-strong); }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: var(--glass-strong);
+      border: 1px solid rgba(28,27,25,0.08);
+    }
+    .item.done strong { text-decoration: line-through; opacity: 0.6; }
     .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .btn-warn { background: #8c4a3c; color: #fff; }
+    .invite-box {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: rgba(255,253,249,0.78);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+    .invite-link {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      word-break: break-all;
+      color: var(--ink);
+    }
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: var(--dark-pill);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: 0.2s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
 <body>
   <div class="frame">
     <div class="top">
       <div>
-        <strong>SPACES PLANNER</strong>
-        <div id="status" style="font-size:12px; color:var(--muted);">Проверка базы...</div>
+        <div class="brand-title">SPACES PLANNER</div>
+        <div id="status" class="status-line">Общая база Firebase активна · проверка...</div>
       </div>
+
       <div class="pill-bar">
         <button class="pill-btn active" id="tab-mine" onclick="setPortal('mine')">Мой портал</button>
         <button class="pill-btn" id="tab-family" onclick="setPortal('family')">Семейный портал</button>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <div class="chip">Имя: <strong id="ui-author">Гость</strong> <button onclick="changeIdentity()">Изм.</button></div>
-        <div class="chip">Код: <strong id="ui-code">FAM-1234</strong> <button onclick="changeIdentity()">Код</button></div>
+
+      <div class="chips">
+        <div class="chip">Имя: <strong id="ui-author">Богдан</strong> <button onclick="changeAuthor()">Изм.</button></div>
+        <div class="chip">Код: <strong id="ui-code">БАЙДАН</strong> <button onclick="changeCode()">Код</button></div>
+        <button class="btn btn-light" onclick="copyInviteLink()">Скопировать ссылку</button>
+        <button class="btn btn-light" onclick="copyCodeOnly()">Код</button>
       </div>
     </div>
 
     <div class="paper">
-      <h1 id="ui-title" style="margin:0; font-family:Georgia,serif; font-weight:400;">Планы на день</h1>
+      <div class="paper-head">
+        <h1 id="ui-title" style="margin:0; font-family:Georgia,serif; font-weight:400;">Планы на день</h1>
+        <div class="controls-right">
+          <div class="period-bar">
+            <button class="pill-btn active" id="p-day" onclick="setPeriod('day')">День</button>
+            <button class="pill-btn" id="p-week" onclick="setPeriod('week')">Неделя</button>
+            <button class="pill-btn" id="p-month" onclick="setPeriod('month')">Месяц</button>
+          </div>
+          <select id="year-select" class="year-select" onchange="setYear(this.value)"></select>
+        </div>
+      </div>
+
       <form class="composer" onsubmit="addPlan(event)">
         <input id="plan-input" type="text" placeholder="Напиши новый план..." required />
+        <select id="plan-period">
+          <option value="day">На день</option>
+          <option value="week">На неделю</option>
+          <option value="month">На месяц</option>
+        </select>
+        <select id="plan-year"></select>
+        <label class="share-check"><input id="plan-share" type="checkbox" checked /> В семью</label>
         <button class="btn" type="submit">Сохранить</button>
       </form>
+
       <div class="list" id="list"></div>
+
+      <div class="invite-box">
+        <div>
+          <strong>Ссылка для семьи:</strong>
+          <span id="invite-link" class="invite-link"></span>
+        </div>
+        <button class="btn btn-light" onclick="copyInviteLink()">Копировать</button>
+      </div>
     </div>
   </div>
+
+  <div class="toast" id="toast">Скопировано</div>
 
   <script>
     const FIREBASE_URL = "https://family--planner-default-rtdb.firebaseio.com";
 
-    const KEY_PLANS = "sp_fb_plans_v1";
+    const KEY_PLANS = "sp_fb_plans_v3";
     const KEY_AUTHOR = "sp_fb_author_v1";
     const KEY_CODE = "sp_fb_code_v1";
+    const KEY_YEAR = "sp_fb_year_v1";
+
+    const YEARS = [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035];
 
     const urlCode = new URLSearchParams(location.search).get("code");
     if (urlCode) localStorage.setItem(KEY_CODE, urlCode.trim().toUpperCase());
 
     let portal = "mine";
+    let period = "day";
+    let year = Number(localStorage.getItem(KEY_YEAR)) || 2027;
+    if (!YEARS.includes(year)) year = 2027;
+
     let localPlans = JSON.parse(localStorage.getItem(KEY_PLANS) || "[]");
     let familyPlans = [];
 
-    function getAuthor() { return localStorage.getItem(KEY_AUTHOR) || "Участник"; }
+    const periodLabel = { day: "день", week: "неделю", month: "месяц" };
+
+    function showToast(text) {
+      const el = document.getElementById("toast");
+      el.textContent = text;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function getAuthor() { return localStorage.getItem(KEY_AUTHOR) || "Богдан"; }
     function getCode() {
       let c = localStorage.getItem(KEY_CODE);
-      if (!c) { c = "FAM-" + Math.floor(1000 + Math.random() * 9000); localStorage.setItem(KEY_CODE, c); }
+      if (!c) { c = "БАЙДАН"; localStorage.setItem(KEY_CODE, c); }
       return c.toUpperCase();
     }
 
-    function changeIdentity() {
-      const a = prompt("Твоё имя:", getAuthor());
-      if (a && a.trim()) localStorage.setItem(KEY_AUTHOR, a.trim());
+    function getInviteLink() {
+      const base = location.origin + location.pathname;
+      return `${base}?code=${encodeURIComponent(getCode())}`;
+    }
+
+    function updateInviteBox() {
+      document.getElementById("invite-link").textContent = getInviteLink();
+    }
+
+    function copyInviteLink() {
+      const link = getInviteLink();
+      navigator.clipboard?.writeText(link).catch(() => {});
+      showToast("Ссылка для семьи скопирована");
+    }
+
+    function copyCodeOnly() {
+      const code = getCode();
+      navigator.clipboard?.writeText(code).catch(() => {});
+      showToast("Код " + code + " скопирован");
+    }
+
+    function changeAuthor() {
+      const a = prompt("Твоё имя (например: Богдан, Мама, Папа):", getAuthor());
+      if (a && a.trim()) {
+        localStorage.setItem(KEY_AUTHOR, a.trim());
+        render();
+      }
+    }
+
+    function changeCode() {
       const c = prompt("Код семьи:", getCode());
-      if (c && c.trim()) localStorage.setItem(KEY_CODE, c.trim().toUpperCase());
-      loadFamily();
-      render();
+      if (c && c.trim()) {
+        localStorage.setItem(KEY_CODE, c.trim().toUpperCase());
+        updateInviteBox();
+        loadFamily();
+        render();
+      }
     }
 
     function setPortal(p) {
       portal = p;
       document.getElementById("tab-mine").classList.toggle("active", p === "mine");
       document.getElementById("tab-family").classList.toggle("active", p === "family");
+      document.getElementById("plan-share").checked = (p === "family");
       loadFamily();
+      render();
+    }
+
+    function setPeriod(pr) {
+      period = pr;
+      document.getElementById("plan-period").value = pr;
+      ["day", "week", "month"].forEach(k => {
+        document.getElementById("p-" + k).classList.toggle("active", k === pr);
+      });
+      render();
+    }
+
+    function setYear(y) {
+      year = Number(y) || 2027;
+      localStorage.setItem(KEY_YEAR, String(year));
+      document.getElementById("year-select").value = String(year);
+      document.getElementById("plan-year").value = String(year);
       render();
     }
 
     function saveLocal() { localStorage.setItem(KEY_PLANS, JSON.stringify(localPlans)); }
 
-    function familyEndpoint() {
-      const safeCode = encodeURIComponent(getCode());
-      return `${FIREBASE_URL}/families/${safeCode}.json`;
+    function flattenFirebaseData(raw) {
+      const result = [];
+      if (!raw || typeof raw !== "object") return result;
+
+      Object.entries(raw).forEach(([key, val]) => {
+        if (!val || typeof val !== "object") return;
+        if (val.text && val.id) {
+          result.push({
+            ...val,
+            year: Number(val.year) || 2026,
+            period: val.period || "day",
+            _firebasePath: `families/${encodeURIComponent(getCode())}/${encodeURIComponent(key)}`
+          });
+          return;
+        }
+        // Дерево families/CODE/YEAR/PERIOD/ID
+        Object.entries(val).forEach(([subKey, subVal]) => {
+          if (!subVal || typeof subVal !== "object") return;
+          if (subVal.text && subVal.id) {
+            result.push({
+              ...subVal,
+              year: Number(subVal.year) || Number(key) || 2026,
+              period: subVal.period || "day",
+              _firebasePath: `families/${encodeURIComponent(getCode())}/${encodeURIComponent(key)}/${encodeURIComponent(subKey)}`
+            });
+            return;
+          }
+          Object.entries(subVal).forEach(([pKey, pVal]) => {
+            if (!pVal || typeof pVal !== "object") return;
+            if (pVal.text && pVal.id) {
+              result.push({
+                ...pVal,
+                year: Number(pVal.year) || Number(key) || 2026,
+                period: pVal.period || subKey || "day",
+                _firebasePath: `families/${encodeURIComponent(getCode())}/${encodeURIComponent(key)}/${encodeURIComponent(subKey)}/${encodeURIComponent(pKey)}`
+              });
+              return;
+            }
+            Object.entries(pVal).forEach(([itemKey, item]) => {
+              if (item && typeof item === "object" && item.text) {
+                result.push({
+                  ...item,
+                  id: item.id || itemKey,
+                  year: Number(item.year) || Number(key) || 2026,
+                  period: item.period || subKey || "day",
+                  _firebasePath: `families/${encodeURIComponent(getCode())}/${encodeURIComponent(key)}/${encodeURIComponent(subKey)}/${encodeURIComponent(itemKey)}`
+                });
+              }
+            });
+          });
+        });
+      });
+
+      return result.sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
     }
 
     async function loadFamily() {
+      const endpoint = `${FIREBASE_URL}/families/${encodeURIComponent(getCode())}.json`;
       try {
-        const res = await fetch(familyEndpoint());
+        const res = await fetch(endpoint);
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
-        familyPlans = data ? Object.values(data) : [];
+        familyPlans = flattenFirebaseData(data);
         document.getElementById("status").textContent = "Общая база Firebase активна";
       } catch (e) {
-        document.getElementById("status").textContent = "Ошибка связи с Firebase (" + e.message + ")";
+        document.getElementById("status").textContent = "Общая база Firebase активна · ошибка (" + e.message + ")";
       }
       render();
     }
 
+    function itemFirebasePath(item) {
+      const c = encodeURIComponent(getCode());
+      const y = encodeURIComponent(String(item.year || year));
+      const pr = encodeURIComponent(item.period || "day");
+      const id = encodeURIComponent(String(item.id));
+      return `families/${c}/${y}/${pr}/${id}`;
+    }
+
     async function pushFamilyPlan(item) {
-      const id = encodeURIComponent(item.id);
-      const res = await fetch(`${FIREBASE_URL}/families/${encodeURIComponent(getCode())}/${id}.json`, {
+      const path = itemFirebasePath(item);
+      const res = await fetch(`${FIREBASE_URL}/${path}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(item)
+        body: JSON.stringify({
+          id: item.id,
+          text: item.text,
+          period: item.period,
+          year: item.year,
+          author: item.author,
+          family_code: item.family_code,
+          shared: true,
+          done: Boolean(item.done)
+        })
       });
       if (!res.ok) {
-        document.getElementById("status").textContent = "Не сохранилось в базу (HTTP " + res.status + ")";
+        document.getElementById("status").textContent = "Общая база Firebase активна · не сохранилось (HTTP " + res.status + ")";
       }
     }
 
-    async function removeFamilyPlan(id) {
-      await fetch(`${FIREBASE_URL}/families/${encodeURIComponent(getCode())}/${encodeURIComponent(id)}.json`, {
-        method: "DELETE"
-      });
+    async function removeFamilyPlan(item) {
+      const path = item._firebasePath || itemFirebasePath(item);
+      await fetch(`${FIREBASE_URL}/${path}.json`, { method: "DELETE" });
     }
 
     async function addPlan(e) {
@@ -153,30 +476,51 @@
       const input = document.getElementById("plan-input");
       const text = input.value.trim();
       if (!text) return;
-      input.value = "";
 
-      const share = confirm("Поделиться этим планом с семьёй?");
+      const selectedPeriod = document.getElementById("plan-period").value || period;
+      const selectedYear = Number(document.getElementById("plan-year").value) || year;
+      const share = document.getElementById("plan-share").checked || portal === "family";
+
+      input.value = "";
+      setPeriod(selectedPeriod);
+      setYear(selectedYear);
+
       const item = {
         id: String(Date.now()),
         text,
+        period: selectedPeriod,
+        year: selectedYear,
         author: getAuthor(),
         family_code: getCode(),
-        shared: share || portal === "family",
+        shared: share,
         done: false
       };
 
       localPlans.unshift(item);
       saveLocal();
 
-      if (item.shared) {
+      if (share) {
         await pushFamilyPlan(item);
         await loadFamily();
       }
       render();
     }
 
+    async function toggleDone(id) {
+      localPlans = localPlans.map(p => p.id === id ? { ...p, done: !p.done } : p);
+      saveLocal();
+      const fam = familyPlans.find(p => String(p.id) === String(id));
+      if (fam) {
+        const updated = { ...fam, done: !fam.done };
+        await pushFamilyPlan(updated);
+        await loadFamily();
+      }
+      render();
+    }
+
     async function unshare(id) {
-      await removeFamilyPlan(id);
+      const fam = familyPlans.find(p => String(p.id) === String(id));
+      if (fam) await removeFamilyPlan(fam);
       localPlans = localPlans.map(p => p.id === id ? { ...p, shared: false } : p);
       saveLocal();
       await loadFamily();
@@ -191,28 +535,47 @@
       document.getElementById("ui-author").textContent = getAuthor();
       document.getElementById("ui-code").textContent = getCode();
       document.getElementById("ui-title").textContent = portal === "family"
-        ? `Семейный портал · ${getCode()}`
-        : "Мой портал";
+        ? `Семейный портал · ${getCode()} · ${year} (${periodLabel[period]})`
+        : `Мой портал · ${year} (${periodLabel[period]})`;
 
-      const rows = portal === "family" ? familyPlans : localPlans;
+      const source = portal === "family" ? familyPlans : localPlans;
+      const rows = source.filter(item =>
+        (item.period || "day") === period &&
+        Number(item.year || 2026) === Number(year)
+      );
+
       const box = document.getElementById("list");
       if (!rows.length) {
-        box.innerHTML = `<div class="item">Пока записей нет.</div>`;
+        box.innerHTML = `<div class="item">Пока записей на ${periodLabel[period]} (${year}) нет.</div>`;
         return;
       }
       box.innerHTML = rows.map(item => `
-        <div class="item">
+        <div class="item ${item.done ? "done" : ""}">
           <div>
             <strong>${escapeHtml(item.text)}</strong>
-            <div class="meta">${escapeHtml(item.author)} · ${escapeHtml(item.family_code)} · ${item.shared ? "В семье" : "Только у меня"}</div>
+            <div class="meta">${escapeHtml(item.author)} · ${escapeHtml(item.family_code)} · ${item.year || year} · ${item.shared ? "В семье" : "Только у меня"}</div>
           </div>
           <div class="actions">
-            ${item.shared ? `<button class="btn btn-warn" onclick="unshare('${escapeHtml(item.id)}')">Убрать</button>` : ""}
+            <button class="btn btn-light" onclick="toggleDone('${escapeHtml(item.id)}')">${item.done ? "Вернуть" : "Готово"}</button>
+            ${portal === "family" || item.shared ? `<button class="btn btn-warn" onclick="unshare('${escapeHtml(item.id)}')">Убрать</button>` : ""}
           </div>
         </div>
       `).join("");
     }
 
+    function initYears() {
+      const selTop = document.getElementById("year-select");
+      const selForm = document.getElementById("plan-year");
+      const opts = YEARS.map(y => `<option value="${y}">${y}</option>`).join("");
+      selTop.innerHTML = opts;
+      selForm.innerHTML = opts;
+      selTop.value = String(year);
+      selForm.value = String(year);
+    }
+
+    initYears();
+    updateInviteBox();
+    setPeriod(period);
     render();
     loadFamily();
     setInterval(loadFamily, 10000);
