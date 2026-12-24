@@ -29,7 +29,7 @@
       padding: 20px;
     }
     .frame {
-      max-width: 1140px;
+      max-width: 1160px;
       margin: 0 auto;
       padding: 22px;
       border-radius: 30px;
@@ -58,6 +58,7 @@
     }
     .pill-bar, .period-bar {
       display: inline-flex;
+      flex-wrap: wrap;
       gap: 6px;
       padding: 5px;
       border-radius: 999px;
@@ -66,7 +67,7 @@
     .pill-btn {
       border: none;
       border-radius: 999px;
-      padding: 8px 16px;
+      padding: 8px 15px;
       font-weight: 600;
       cursor: pointer;
       background: transparent;
@@ -186,6 +187,58 @@
       word-break: break-all;
       color: var(--ink);
     }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 21, 18, 0.55);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--sand);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+    }
+    .modal-card h2 {
+      margin: 0 0 8px;
+      font-family: Georgia, serif;
+      font-weight: 400;
+    }
+    .modal-card p {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .field input {
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(28,27,25,0.22);
+      background: #fff;
+      font-size: 15px;
+      color: var(--ink);
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
     .toast {
       position: fixed;
       right: 20px;
@@ -199,6 +252,7 @@
       transform: translateY(8px);
       transition: 0.2s;
       pointer-events: none;
+      z-index: 60;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
   </style>
@@ -217,8 +271,8 @@
       </div>
 
       <div class="chips">
-        <div class="chip">Имя: <strong id="ui-author">Богдан</strong> <button onclick="changeAuthor()">Изм.</button></div>
-        <div class="chip">Код: <strong id="ui-code">БАЙДАН</strong> <button onclick="changeCode()">Код</button></div>
+        <div class="chip">Имя: <strong id="ui-author">Не задано</strong> <button onclick="openJoinModal(false)">Изм.</button></div>
+        <div class="chip">Код: <strong id="ui-code">—</strong> <button onclick="openJoinModal(false)">Код</button></div>
         <button class="btn btn-light" onclick="copyInviteLink()">Скопировать ссылку</button>
         <button class="btn btn-light" onclick="copyCodeOnly()">Код</button>
       </div>
@@ -226,12 +280,13 @@
 
     <div class="paper">
       <div class="paper-head">
-        <h1 id="ui-title" style="margin:0; font-family:Georgia,serif; font-weight:400;">Планы на день</h1>
+        <h1 id="ui-title" style="margin:0; font-family:Georgia,serif; font-weight:400;">Мой портал</h1>
         <div class="controls-right">
           <div class="period-bar">
             <button class="pill-btn active" id="p-day" onclick="setPeriod('day')">День</button>
             <button class="pill-btn" id="p-week" onclick="setPeriod('week')">Неделя</button>
             <button class="pill-btn" id="p-month" onclick="setPeriod('month')">Месяц</button>
+            <button class="pill-btn" id="p-year" onclick="setPeriod('year')">Год</button>
           </div>
           <select id="year-select" class="year-select" onchange="setYear(this.value)"></select>
         </div>
@@ -243,9 +298,10 @@
           <option value="day">На день</option>
           <option value="week">На неделю</option>
           <option value="month">На месяц</option>
+          <option value="year">На год</option>
         </select>
         <select id="plan-year"></select>
-        <label class="share-check"><input id="plan-share" type="checkbox" checked /> В семью</label>
+        <label class="share-check"><input id="plan-share" type="checkbox" /> В семью</label>
         <button class="btn" type="submit">Сохранить</button>
       </form>
 
@@ -261,30 +317,51 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="join-modal">
+    <form class="modal-card" onsubmit="submitJoinModal(event)">
+      <h2>Свой портал</h2>
+      <p id="join-hint">Напиши своё имя и код семьи, который тебе отправили. По коду можно делиться планами в семейный портал.</p>
+      <label class="field">
+        <span>Твоё имя</span>
+        <input id="modal-author" type="text" placeholder="Например: Мама, Папа, Сестра" required />
+      </label>
+      <label class="field">
+        <span>Код семьи</span>
+        <input id="modal-code" type="text" placeholder="Например: БАЙДАН" required />
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-light" id="modal-cancel" onclick="closeJoinModal()">Закрыть</button>
+        <button type="submit" class="btn">Открыть мой портал</button>
+      </div>
+    </form>
+  </div>
+
   <div class="toast" id="toast">Скопировано</div>
 
   <script>
     const FIREBASE_URL = "https://family--planner-default-rtdb.firebaseio.com";
 
-    const KEY_PLANS = "sp_fb_plans_v3";
+    const KEY_PLANS_PREFIX = "sp_fb_plans_v4_";
     const KEY_AUTHOR = "sp_fb_author_v1";
     const KEY_CODE = "sp_fb_code_v1";
     const KEY_YEAR = "sp_fb_year_v1";
+    const KEY_JOINED_CODES = "sp_fb_joined_codes_v1";
 
     const YEARS = [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035];
+    const PERIODS = ["day", "week", "month", "year"];
 
-    const urlCode = new URLSearchParams(location.search).get("code");
-    if (urlCode) localStorage.setItem(KEY_CODE, urlCode.trim().toUpperCase());
+    const params = new URLSearchParams(location.search);
+    const urlCode = (params.get("code") || "").trim().toUpperCase();
 
     let portal = "mine";
     let period = "day";
     let year = Number(localStorage.getItem(KEY_YEAR)) || 2027;
     if (!YEARS.includes(year)) year = 2027;
 
-    let localPlans = JSON.parse(localStorage.getItem(KEY_PLANS) || "[]");
     let familyPlans = [];
+    let requireJoin = false;
 
-    const periodLabel = { day: "день", week: "неделю", month: "месяц" };
+    const periodLabel = { day: "день", week: "неделю", month: "месяц", year: "год" };
 
     function showToast(text) {
       const el = document.getElementById("toast");
@@ -293,11 +370,77 @@
       setTimeout(() => el.classList.remove("show"), 2000);
     }
 
-    function getAuthor() { return localStorage.getItem(KEY_AUTHOR) || "Богдан"; }
+    function getJoinedCodes() {
+      try {
+        return JSON.parse(localStorage.getItem(KEY_JOINED_CODES) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function markCodeJoined(code) {
+      const list = Array.from(new Set([...getJoinedCodes(), code]));
+      localStorage.setItem(KEY_JOINED_CODES, JSON.stringify(list));
+    }
+
+    function getAuthor() { return (localStorage.getItem(KEY_AUTHOR) || "").trim(); }
     function getCode() {
-      let c = localStorage.getItem(KEY_CODE);
-      if (!c) { c = "БАЙДАН"; localStorage.setItem(KEY_CODE, c); }
-      return c.toUpperCase();
+      const c = (localStorage.getItem(KEY_CODE) || "").trim().toUpperCase();
+      return c || (urlCode || "БАЙДАН");
+    }
+
+    function myStorageKey() {
+      const authorKey = (getAuthor() || "guest").toLowerCase();
+      const codeKey = getCode().toUpperCase();
+      return `${KEY_PLANS_PREFIX}${codeKey}__${authorKey}`;
+    }
+
+    function getMyPlans() {
+      try {
+        return JSON.parse(localStorage.getItem(myStorageKey()) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveMyPlans(plans) {
+      localStorage.setItem(myStorageKey(), JSON.stringify(plans));
+    }
+
+    function openJoinModal(forceRequired) {
+      requireJoin = Boolean(forceRequired);
+      document.getElementById("modal-author").value = requireJoin ? "" : getAuthor();
+      document.getElementById("modal-code").value = urlCode || localStorage.getItem(KEY_CODE) || "";
+      document.getElementById("modal-cancel").style.display = requireJoin ? "none" : "inline-block";
+      document.getElementById("join-hint").textContent = urlCode
+        ? `Откроется твой личный портал. Введи своё имя и подтверди код ${urlCode}, чтобы при желании делиться в семейный портал.`
+        : "Напиши своё имя и код семьи. В «Моём портале» будут только твои планы, а по галочке «В семью» они уйдут в общий портал.";
+      document.getElementById("join-modal").classList.add("show");
+      setTimeout(() => document.getElementById("modal-author").focus(), 50);
+    }
+
+    function closeJoinModal() {
+      if (requireJoin) return;
+      document.getElementById("join-modal").classList.remove("show");
+    }
+
+    function submitJoinModal(e) {
+      e.preventDefault();
+      const author = document.getElementById("modal-author").value.trim();
+      const code = document.getElementById("modal-code").value.trim().toUpperCase();
+      if (!author || !code) return;
+
+      localStorage.setItem(KEY_AUTHOR, author);
+      localStorage.setItem(KEY_CODE, code);
+      markCodeJoined(code);
+      requireJoin = false;
+
+      document.getElementById("join-modal").classList.remove("show");
+      setPortal("mine");
+      updateInviteBox();
+      loadFamily();
+      render();
+      showToast(`Свой портал: ${author} · ${code}`);
     }
 
     function getInviteLink() {
@@ -321,24 +464,6 @@
       showToast("Код " + code + " скопирован");
     }
 
-    function changeAuthor() {
-      const a = prompt("Твоё имя (например: Богдан, Мама, Папа):", getAuthor());
-      if (a && a.trim()) {
-        localStorage.setItem(KEY_AUTHOR, a.trim());
-        render();
-      }
-    }
-
-    function changeCode() {
-      const c = prompt("Код семьи:", getCode());
-      if (c && c.trim()) {
-        localStorage.setItem(KEY_CODE, c.trim().toUpperCase());
-        updateInviteBox();
-        loadFamily();
-        render();
-      }
-    }
-
     function setPortal(p) {
       portal = p;
       document.getElementById("tab-mine").classList.toggle("active", p === "mine");
@@ -349,10 +474,10 @@
     }
 
     function setPeriod(pr) {
-      period = pr;
-      document.getElementById("plan-period").value = pr;
-      ["day", "week", "month"].forEach(k => {
-        document.getElementById("p-" + k).classList.toggle("active", k === pr);
+      period = PERIODS.includes(pr) ? pr : "day";
+      document.getElementById("plan-period").value = period;
+      PERIODS.forEach(k => {
+        document.getElementById("p-" + k).classList.toggle("active", k === period);
       });
       render();
     }
@@ -364,8 +489,6 @@
       document.getElementById("plan-year").value = String(year);
       render();
     }
-
-    function saveLocal() { localStorage.setItem(KEY_PLANS, JSON.stringify(localPlans)); }
 
     function flattenFirebaseData(raw) {
       const result = [];
@@ -382,7 +505,6 @@
           });
           return;
         }
-        // Дерево families/CODE/YEAR/PERIOD/ID
         Object.entries(val).forEach(([subKey, subVal]) => {
           if (!subVal || typeof subVal !== "object") return;
           if (subVal.text && subVal.id) {
@@ -473,6 +595,10 @@
 
     async function addPlan(e) {
       e.preventDefault();
+      if (!getAuthor()) {
+        openJoinModal(true);
+        return;
+      }
       const input = document.getElementById("plan-input");
       const text = input.value.trim();
       if (!text) return;
@@ -496,8 +622,9 @@
         done: false
       };
 
-      localPlans.unshift(item);
-      saveLocal();
+      const mine = getMyPlans();
+      mine.unshift(item);
+      saveMyPlans(mine);
 
       if (share) {
         await pushFamilyPlan(item);
@@ -506,9 +633,20 @@
       render();
     }
 
+    async function shareFromMine(id) {
+      const item = getMyPlans().find(p => String(p.id) === String(id));
+      if (!item) return;
+      const updated = { ...item, shared: true };
+      saveMyPlans(getMyPlans().map(p => String(p.id) === String(id) ? updated : p));
+      await pushFamilyPlan(updated);
+      await loadFamily();
+      showToast("Добавлено в семейный портал");
+      render();
+    }
+
     async function toggleDone(id) {
-      localPlans = localPlans.map(p => p.id === id ? { ...p, done: !p.done } : p);
-      saveLocal();
+      const mine = getMyPlans().map(p => String(p.id) === String(id) ? { ...p, done: !p.done } : p);
+      saveMyPlans(mine);
       const fam = familyPlans.find(p => String(p.id) === String(id));
       if (fam) {
         const updated = { ...fam, done: !fam.done };
@@ -521,8 +659,8 @@
     async function unshare(id) {
       const fam = familyPlans.find(p => String(p.id) === String(id));
       if (fam) await removeFamilyPlan(fam);
-      localPlans = localPlans.map(p => p.id === id ? { ...p, shared: false } : p);
-      saveLocal();
+      const mine = getMyPlans().map(p => String(p.id) === String(id) ? { ...p, shared: false } : p);
+      saveMyPlans(mine);
       await loadFamily();
       render();
     }
@@ -532,13 +670,15 @@
     }
 
     function render() {
-      document.getElementById("ui-author").textContent = getAuthor();
-      document.getElementById("ui-code").textContent = getCode();
+      const author = getAuthor() || "Не задано";
+      const code = getCode();
+      document.getElementById("ui-author").textContent = author;
+      document.getElementById("ui-code").textContent = code;
       document.getElementById("ui-title").textContent = portal === "family"
-        ? `Семейный портал · ${getCode()} · ${year} (${periodLabel[period]})`
-        : `Мой портал · ${year} (${periodLabel[period]})`;
+        ? `Семейный портал · ${code} · ${year} (${periodLabel[period]})`
+        : `Мой портал · ${author} · ${year} (${periodLabel[period]})`;
 
-      const source = portal === "family" ? familyPlans : localPlans;
+      const source = portal === "family" ? familyPlans : getMyPlans();
       const rows = source.filter(item =>
         (item.period || "day") === period &&
         Number(item.year || 2026) === Number(year)
@@ -557,7 +697,8 @@
           </div>
           <div class="actions">
             <button class="btn btn-light" onclick="toggleDone('${escapeHtml(item.id)}')">${item.done ? "Вернуть" : "Готово"}</button>
-            ${portal === "family" || item.shared ? `<button class="btn btn-warn" onclick="unshare('${escapeHtml(item.id)}')">Убрать</button>` : ""}
+            ${portal === "mine" && !item.shared ? `<button class="btn" onclick="shareFromMine('${escapeHtml(item.id)}')">В семью</button>` : ""}
+            ${item.shared ? `<button class="btn btn-warn" onclick="unshare('${escapeHtml(item.id)}')">Убрать из семьи</button>` : ""}
           </div>
         </div>
       `).join("");
@@ -579,6 +720,12 @@
     render();
     loadFamily();
     setInterval(loadFamily, 10000);
+
+    const joined = getJoinedCodes();
+    const needsJoin = !getAuthor() || (urlCode && !joined.includes(urlCode));
+    if (needsJoin) {
+      openJoinModal(true);
+    }
   </script>
 </body>
 </html>
