@@ -11,7 +11,6 @@
       --ink: #172033;
       --muted: #5b6880;
       --accent: #2563eb;
-      --accent-dark: #1d4ed8;
       --paper: #fcfbf7;
       --line: #cfdcf0;
       --margin: #f28b9b;
@@ -25,7 +24,7 @@
       font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
       color: var(--ink);
       background:
-        radial-gradient(circle at 15% 10%, rgba(255,255,255,0.9) 0%, transparent 45%),
+        radial-gradient(circle at 15% 10%, rgba(255,255,255,0.92) 0%, transparent 45%),
         radial-gradient(circle at 85% 90%, rgba(147,197,253,0.35) 0%, transparent 50%),
         linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
       padding: 22px;
@@ -33,7 +32,7 @@
     }
 
     .app-shell {
-      max-width: 1220px;
+      max-width: 1240px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: 295px 1fr;
@@ -41,7 +40,6 @@
       align-items: start;
     }
 
-    /* Реалистичный 3D-сайтбар */
     .sidebar {
       position: sticky;
       top: 22px;
@@ -73,10 +71,7 @@
       font-size: 22px;
       color: #fff;
       background: linear-gradient(145deg, #3b82f6, #1e40af);
-      box-shadow:
-        0 10px 18px -6px rgba(30, 64, 175, 0.55),
-        0 2px 0 rgba(255,255,255,0.45) inset,
-        0 -3px 0 rgba(15,23,42,0.28) inset;
+      box-shadow: 0 10px 18px -6px rgba(30, 64, 175, 0.55), 0 -3px 0 rgba(15,23,42,0.28) inset;
     }
 
     .brand h1 { font-size: 16px; margin: 0; font-weight: 800; }
@@ -101,22 +96,13 @@
       font-size: 14px;
       color: var(--ink);
       background: linear-gradient(180deg, #ffffff, #e9eef5);
-      box-shadow:
-        0 4px 0 #cbd5e1,
-        0 10px 18px -12px rgba(15, 23, 42, 0.35),
-        0 1px 0 #ffffff inset;
+      box-shadow: 0 4px 0 #cbd5e1, 0 10px 18px -12px rgba(15, 23, 42, 0.35);
     }
-
-    .nav-btn:hover { transform: translateY(-1px); }
-    .nav-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #cbd5e1; }
 
     .nav-btn.active {
       color: #fff;
       background: linear-gradient(180deg, #3b82f6, #1d4ed8);
-      box-shadow:
-        0 5px 0 #1e3a8a,
-        0 14px 24px -10px rgba(29, 78, 216, 0.65),
-        0 1px 0 rgba(255,255,255,0.35) inset;
+      box-shadow: 0 5px 0 #1e3a8a, 0 14px 24px -10px rgba(29, 78, 216, 0.65);
     }
 
     .nav-left { display: flex; align-items: center; gap: 10px; }
@@ -129,14 +115,9 @@
       border-radius: 0 14px 14px 0;
       background: rgba(255, 255, 255, 0.65);
     }
-
     .years-drawer.open { display: block; }
 
-    .years-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
+    .years-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 
     .sub-btn {
       padding: 8px 6px;
@@ -147,14 +128,12 @@
       background: #ffffff;
       box-shadow: 0 2px 0 #cbd5e1;
     }
-
     .sub-btn.active {
       color: #fff;
       background: linear-gradient(180deg, #2563eb, #1d4ed8);
       box-shadow: 0 3px 0 #1e3a8a;
     }
 
-    /* Тетрадный лист с реалистичной 3D-толщиной */
     .notebook {
       position: relative;
       padding: 28px 30px 34px 62px;
@@ -162,19 +141,9 @@
       background-color: var(--paper);
       background-image:
         linear-gradient(90deg, transparent 48px, var(--margin) 48px, var(--margin) 50px, transparent 50px),
-        repeating-linear-gradient(
-          to bottom,
-          transparent 0px,
-          transparent 34px,
-          var(--line) 34px,
-          var(--line) 35px
-        );
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 34px, var(--line) 34px, var(--line) 35px);
       border: 1px solid rgba(255,255,255,0.95);
-      box-shadow:
-        -6px 0 0 #e2e8f0,
-        -11px 0 0 #cbd5e1,
-        -16px 0 0 #94a3b8,
-        0 28px 56px -20px rgba(15, 23, 42, 0.35);
+      box-shadow: -6px 0 0 #e2e8f0, -11px 0 0 #cbd5e1, -16px 0 0 #94a3b8, 0 28px 56px -20px rgba(15, 23, 42, 0.35);
     }
 
     .notebook::before {
@@ -184,13 +153,7 @@
       top: 20px;
       bottom: 20px;
       width: 14px;
-      background: repeating-linear-gradient(
-        to bottom,
-        #475569 0px,
-        #475569 10px,
-        transparent 10px,
-        transparent 28px
-      );
+      background: repeating-linear-gradient(to bottom, #475569 0px, #475569 10px, transparent 10px, transparent 28px);
       opacity: 0.5;
       border-radius: 99px;
     }
@@ -227,14 +190,16 @@
     .portal-btn.active {
       color: #fff;
       background: linear-gradient(180deg, #0ea5e9, #0369a1);
-      box-shadow: 0 3px 0 #0c4a6e, 0 1px 0 rgba(255,255,255,0.35) inset;
+      box-shadow: 0 3px 0 #0c4a6e;
     }
 
-    .user-chip {
+    .chips-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .chip {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
@@ -242,15 +207,41 @@
       box-shadow: 0 3px 0 #cbd5e1;
     }
 
-    .user-chip button {
+    .chip button {
       border: none;
       background: #dbeafe;
       color: #1d4ed8;
       font-weight: 700;
       font-size: 12px;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
       cursor: pointer;
+    }
+
+    .family-code-banner {
+      display: none;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #eff6ff, #dbeafe);
+      border: 1px solid #93c5fd;
+      box-shadow: 0 4px 0 #93c5fd;
+    }
+    .family-code-banner.visible { display: flex; }
+
+    .code-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 10px;
+      background: #fff;
+      color: #1e3a8a;
+      border: 1px solid #bfdbfe;
     }
 
     .heading-row h2 { margin: 0 0 4px; font-size: 26px; font-weight: 800; }
@@ -272,32 +263,20 @@
       outline: none;
       box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.07);
     }
-
     .composer input:focus { border-color: var(--accent); }
 
     .btn-3d {
       border: none;
-      border-radius: 16px;
-      padding: 12px 22px;
+      border-radius: 14px;
+      padding: 11px 18px;
       font-size: 14px;
       font-weight: 700;
       color: #fff;
       cursor: pointer;
     }
-
-    .btn-save {
-      background: linear-gradient(180deg, #22c55e, #15803d);
-      box-shadow: 0 4px 0 #14532d, 0 1px 0 rgba(255,255,255,0.35) inset;
-    }
-    .btn-share {
-      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
-      box-shadow: 0 4px 0 #1e3a8a, 0 1px 0 rgba(255,255,255,0.35) inset;
-    }
-    .btn-ghost {
-      background: linear-gradient(180deg, #f1f5f9, #cbd5e1);
-      color: #0f172a;
-      box-shadow: 0 4px 0 #94a3b8;
-    }
+    .btn-save { background: linear-gradient(180deg, #22c55e, #15803d); box-shadow: 0 4px 0 #14532d; }
+    .btn-share { background: linear-gradient(180deg, #3b82f6, #1d4ed8); box-shadow: 0 4px 0 #1e3a8a; }
+    .btn-ghost { background: linear-gradient(180deg, #f1f5f9, #cbd5e1); color: #0f172a; box-shadow: 0 4px 0 #94a3b8; }
 
     .plan-list { display: flex; flex-direction: column; gap: 12px; }
 
@@ -312,7 +291,6 @@
       border: 1px solid #e2e8f0;
       box-shadow: 0 5px 0 #cbd5e1, 0 12px 22px -16px rgba(15, 23, 42, 0.35);
     }
-
     .plan-main { display: flex; flex-direction: column; gap: 5px; }
     .plan-text { font-size: 16px; font-weight: 600; }
     .plan-text.done { text-decoration: line-through; color: #94a3b8; }
@@ -350,23 +328,24 @@
 
     .modal {
       width: 100%;
-      max-width: 430px;
+      max-width: 450px;
       background: #fff;
       border-radius: 24px;
       padding: 24px;
       box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
     }
     .modal h3 { margin: 0 0 8px; font-size: 20px; }
-    .modal p { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+    .modal p { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+    .modal label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
     .modal input {
       width: 100%;
-      padding: 12px 14px;
-      border-radius: 14px;
+      padding: 11px 14px;
+      border-radius: 13px;
       border: 2px solid #cbd5e1;
       font-size: 15px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 
     #confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 100; overflow: hidden; }
     .confetti-piece {
@@ -406,28 +385,22 @@
       <button class="nav-btn" id="nav-day" onclick="selectPeriod('day')">
         <span class="nav-left"><span>☀️</span><span>Планы на день</span></span>
       </button>
-
       <button class="nav-btn" id="nav-week" onclick="selectPeriod('week')">
         <span class="nav-left"><span>📅</span><span>Планы на неделю</span></span>
       </button>
-
       <button class="nav-btn" id="nav-month" onclick="selectPeriod('month')">
         <span class="nav-left"><span>🗓️</span><span>Планы на месяц</span></span>
       </button>
-
       <button class="nav-btn" id="nav-year" onclick="toggleYearDrawer()">
         <span class="nav-left"><span>🎯</span><span>Планы на год</span></span>
         <span id="year-caret">▾</span>
       </button>
-
       <div class="years-drawer" id="years-drawer">
         <div class="years-grid" id="years-grid"></div>
       </div>
-
       <button class="nav-btn" id="nav-decade" onclick="selectPeriod('decade')">
         <span class="nav-left"><span>🚀</span><span>Планы на 10 лет</span></span>
       </button>
-
       <button class="nav-btn" id="nav-newyear" onclick="selectPeriod('newyear')">
         <span class="nav-left"><span>🎄</span><span>Планы на Новый год</span></span>
       </button>
@@ -439,10 +412,24 @@
           <button class="portal-btn active" id="tab-mine" onclick="setPortal('mine')">👤 Мой портал</button>
           <button class="portal-btn" id="tab-family" onclick="setPortal('family')">👨‍👩‍👧‍👦 Семейный портал</button>
         </div>
-        <div class="user-chip">
-          <span>Имя: <strong id="current-author">Гость</strong></span>
-          <button onclick="openNameModal()">Изменить</button>
+        <div class="chips-right">
+          <div class="chip">
+            <span>Имя: <strong id="current-author">Гость</strong></span>
+            <button onclick="openIdentityModal()">Изменить</button>
+          </div>
+          <div class="chip">
+            <span>Код: <strong id="current-code">FAM-7392</strong></span>
+            <button onclick="openIdentityModal()">Сменить</button>
+          </div>
         </div>
+      </div>
+
+      <div class="family-code-banner" id="family-code-banner">
+        <div>
+          🔐 Код нашей семьи: <span class="code-badge" id="banner-code">FAM-7392</span>
+          <span style="font-size:13px; color:#334155; margin-left:6px;">Отправь код родным вместе со ссылкой</span>
+        </div>
+        <button class="btn-3d btn-share" style="padding:8px 14px;" onclick="copyInvite()">Скопировать код и ссылку</button>
       </div>
 
       <div class="heading-row">
@@ -459,23 +446,28 @@
     </main>
   </div>
 
-  <!-- Модалка имени -->
-  <div class="modal-backdrop" id="name-modal">
+  <!-- Модалка имени и защитного кода семьи -->
+  <div class="modal-backdrop" id="identity-modal">
     <div class="modal">
-      <h3>Напиши своё имя</h3>
-      <p>Так родные будут видеть, чей это план, когда ты нажмёшь «Да, поделиться».</p>
+      <h3>Вход в планировщик</h3>
+      <p>Укажи своё имя и защитный код семьи. По этому коду родные войдут в общий портал.</p>
+      <label for="author-input">Твоё имя</label>
       <input id="author-input" type="text" placeholder="Например: Богдан, Мама, Папа..." maxlength="32" />
+      <label for="code-input">Код семьи</label>
+      <input id="code-input" type="text" placeholder="Например: FAM-7392" maxlength="20" />
       <div class="modal-actions">
-        <button class="btn-3d btn-save" style="width:100%" onclick="saveAuthor()">Продолжить</button>
+        <button class="btn-3d btn-ghost" onclick="generateRandomCode()">Новый код</button>
+        <button class="btn-3d btn-save" onclick="saveIdentity()">Сохранить</button>
       </div>
     </div>
   </div>
 
-  <!-- Модалка выбора доступа при сохранении -->
+  <!-- Модалка подтверждения перед публикацией в семейный портал -->
   <div class="modal-backdrop" id="share-modal">
     <div class="modal">
       <h3>Поделиться этим планом с семьёй?</h3>
       <p id="share-preview-text"></p>
+      <p style="font-size:13px;">После нажатия «Да» план попадёт в семейный портал под кодом <strong id="share-code-label"></strong>.</p>
       <div class="modal-actions">
         <button class="btn-3d btn-ghost" onclick="finalizeSavePlan(false)">Нет, оставить мне</button>
         <button class="btn-3d btn-share" onclick="finalizeSavePlan(true)">Да, поделиться</button>
@@ -484,7 +476,7 @@
   </div>
 
   <script>
-    // Опционально: подключи бесплатный Supabase, чтобы все члены семьи видели общие планы
+    // Включи CLOUD_CONFIG и вставь URL + anonKey из Supabase, чтобы синхронизация шла между всеми телефонами
     const CLOUD_CONFIG = {
       enabled: false,
       url: "",
@@ -502,8 +494,9 @@
       newyear: "Планы на Новый год"
     };
 
-    const STORAGE_KEY = "family_planner_3d_v3";
-    const AUTHOR_KEY = "family_planner_author_v3";
+    const STORAGE_KEY = "family_planner_3d_v4";
+    const AUTHOR_KEY = "family_planner_author_v4";
+    const CODE_KEY = "family_planner_code_v4";
 
     let state = loadLocal();
     let pendingText = "";
@@ -515,69 +508,82 @@
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
       catch { return []; }
     }
-    function saveLocal() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-    function getAuthor() {
-      return localStorage.getItem(AUTHOR_KEY) || "";
+    function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function getAuthor() { return localStorage.getItem(AUTHOR_KEY) || ""; }
+    function getFamilyCode() {
+      let code = localStorage.getItem(CODE_KEY);
+      if (!code) {
+        code = "FAM-" + Math.floor(1000 + Math.random() * 9000);
+        localStorage.setItem(CODE_KEY, code);
+      }
+      return code;
     }
 
-    function openNameModal() {
+    function openIdentityModal() {
       document.getElementById("author-input").value = getAuthor();
-      document.getElementById("name-modal").classList.add("open");
+      document.getElementById("code-input").value = getFamilyCode();
+      document.getElementById("identity-modal").classList.add("open");
       setTimeout(() => document.getElementById("author-input").focus(), 50);
     }
 
-    function saveAuthor() {
-      const val = document.getElementById("author-input").value.trim() || "Участник семьи";
-      localStorage.setItem(AUTHOR_KEY, val);
-      document.getElementById("name-modal").classList.remove("open");
+    function generateRandomCode() {
+      document.getElementById("code-input").value = "FAM-" + Math.floor(1000 + Math.random() * 9000);
+    }
+
+    function saveIdentity() {
+      const name = document.getElementById("author-input").value.trim() || "Участник семьи";
+      const code = (document.getElementById("code-input").value.trim() || "FAM-7392").toUpperCase();
+      localStorage.setItem(AUTHOR_KEY, name);
+      localStorage.setItem(CODE_KEY, code);
+      document.getElementById("identity-modal").classList.remove("open");
+      syncFetch();
       renderAll();
+    }
+
+    function copyInvite() {
+      const code = getFamilyCode();
+      const text = `Ссылка: ${location.href}\nКод семьи: ${code}`;
+      navigator.clipboard?.writeText(text);
+      alert("Скопировано:\n" + text);
     }
 
     function toggleYearDrawer() {
       yearDrawerOpen = !yearDrawerOpen;
-      if (yearDrawerOpen && !String(currentPeriod).startsWith("year-")) {
-        currentPeriod = "year-2027";
-      }
+      if (yearDrawerOpen && !String(currentPeriod).startsWith("year-")) currentPeriod = "year-2027";
       renderAll();
     }
-
-    function selectPeriod(period) {
-      currentPeriod = period;
-      renderAll();
-    }
-
+    function selectPeriod(period) { currentPeriod = period; renderAll(); }
     function setPortal(portal) {
       currentPortal = portal;
+      if (portal === "family") syncFetch();
       renderAll();
     }
 
     function handleComposerSubmit(e) {
       e.preventDefault();
-      if (!getAuthor()) { openNameModal(); return; }
+      if (!getAuthor()) { openIdentityModal(); return; }
       const text = document.getElementById("plan-input").value.trim();
       if (!text) return;
       pendingText = text;
       document.getElementById("share-preview-text").textContent = `План: «${text}»`;
+      document.getElementById("share-code-label").textContent = getFamilyCode();
       document.getElementById("share-modal").classList.add("open");
     }
 
     async function finalizeSavePlan(shared) {
       document.getElementById("share-modal").classList.remove("open");
       if (!pendingText) return;
-
       const item = {
         id: Date.now() + "-" + Math.random().toString(36).slice(2, 6),
         text: pendingText,
         period: currentPeriod,
         author: getAuthor() || "Участник семьи",
+        family_code: getFamilyCode(),
         shared,
         done: false
       };
       pendingText = "";
       document.getElementById("plan-input").value = "";
-
       state.unshift(item);
       saveLocal();
       await syncUpsert(item);
@@ -609,6 +615,7 @@
       const item = state.find(p => p.id === id);
       if (!item) return;
       item.shared = shared;
+      item.family_code = getFamilyCode();
       saveLocal();
       await syncUpsert(item);
       renderAll();
@@ -623,15 +630,15 @@
 
     async function syncFetch() {
       if (!CLOUD_CONFIG.enabled || !CLOUD_CONFIG.url || !CLOUD_CONFIG.anonKey) return;
+      const code = encodeURIComponent(getFamilyCode());
       try {
-        const res = await fetch(`${CLOUD_CONFIG.url}/rest/v1/${CLOUD_CONFIG.table}?select=*`, {
+        const res = await fetch(`${CLOUD_CONFIG.url}/rest/v1/${CLOUD_CONFIG.table}?family_code=eq.${code}&shared=eq.true&select=*`, {
           headers: { apikey: CLOUD_CONFIG.anonKey, Authorization: `Bearer ${CLOUD_CONFIG.anonKey}` }
         });
         if (!res.ok) return;
-        const cloudRows = await res.json();
-        const sharedRows = cloudRows.filter(r => r.shared);
-        const myLocalPrivate = state.filter(r => !r.shared);
-        state = [...sharedRows, ...myLocalPrivate];
+        const sharedRows = await res.json();
+        const myPrivate = state.filter(r => !r.shared);
+        state = [...sharedRows, ...myPrivate];
         saveLocal();
         renderAll();
       } catch {}
@@ -687,8 +694,9 @@
     }
 
     function renderAll() {
+      const code = getFamilyCode();
       document.getElementById("sync-status").textContent =
-        CLOUD_CONFIG.enabled ? "Общая база семьи подключена" : "Локальный режим";
+        CLOUD_CONFIG.enabled ? "Общая база семьи активна" : "Локальный режим";
 
       ["day", "week", "month", "decade", "newyear"].forEach(id => {
         document.getElementById("nav-" + id).classList.toggle("active", currentPeriod === id);
@@ -704,20 +712,27 @@
         return `<button class="sub-btn ${currentPeriod === key ? "active" : ""}" onclick="selectPeriod('${key}')">${y}</button>`;
       }).join("");
 
-      const author = getAuthor() || "Гость";
-      document.getElementById("current-author").textContent = author;
+      document.getElementById("current-author").textContent = getAuthor() || "Гость";
+      document.getElementById("current-code").textContent = code;
+      document.getElementById("banner-code").textContent = code;
+
       document.getElementById("tab-mine").classList.toggle("active", currentPortal === "mine");
       document.getElementById("tab-family").classList.toggle("active", currentPortal === "family");
+      document.getElementById("family-code-banner").classList.toggle("visible", currentPortal === "family");
 
       const periodTitle = getPeriodTitle(currentPeriod);
       document.getElementById("view-title").textContent =
         currentPortal === "family" ? `Семейный портал · ${periodTitle}` : `Мой портал · ${periodTitle}`;
       document.getElementById("view-subtitle").textContent =
         currentPortal === "family"
-          ? "Общие планы семьи. Нажми «Убрать», если передумал делиться."
-          : "Тетрадный лист для твоих записей. Отмечай выполненные — появятся конфетти.";
+          ? `Общие планы семьи (код ${code}). Нажми «Убрать», если передумал делиться.`
+          : "Личный тетрадный лист. Отмечай выполненные дела — появятся конфетти.";
 
-      const filtered = state.filter(p => p.period === currentPeriod && (currentPortal === "family" ? p.shared : true));
+      const filtered = state.filter(p =>
+        p.period === currentPeriod &&
+        (currentPortal === "family" ? (p.shared && (p.family_code || code) === code) : true)
+      );
+
       const list = document.getElementById("plan-list");
       if (!filtered.length) {
         list.innerHTML = `<div class="empty">Пока планов нет. Напиши первый выше ✍️</div>`;
@@ -746,7 +761,8 @@
               <div class="plan-text ${item.done && currentPortal !== "family" ? "done" : ""}">${escapeHtml(item.text)}</div>
               <div class="plan-meta">
                 <span class="pill">👤 ${escapeHtml(item.author)}</span>
-                <span class="pill">${item.shared ? "👨‍👩‍👧‍👦 Поделились" : "🔒 Только у меня"}</span>
+                <span class="pill">🔐 ${escapeHtml(item.family_code || code)}</span>
+                <span class="pill">${item.shared ? "👨‍👩‍👧‍👦 В семье" : "🔒 Только у меня"}</span>
               </div>
             </div>
             <div class="actions">${buttons}</div>
@@ -756,7 +772,7 @@
     }
 
     renderAll();
-    if (!getAuthor()) openNameModal();
+    if (!getAuthor()) openIdentityModal();
     syncFetch();
     setInterval(syncFetch, 15000);
   </script>
