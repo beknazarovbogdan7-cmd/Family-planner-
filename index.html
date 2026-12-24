@@ -3,17 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Семейный Планировщик</title>
+  <title>Spaces Planner · Семейный Планировщик</title>
   <style>
     :root {
-      --bg-top: #e8eef7;
-      --bg-bottom: #dce5f2;
-      --ink: #172033;
-      --muted: #5b6880;
-      --accent: #2563eb;
-      --paper: #fcfbf7;
-      --line: #cfdcf0;
-      --margin: #f28b9b;
+      --stone: #e7e1d8;
+      --sand: #f4efe8;
+      --glass: rgba(247, 244, 239, 0.76);
+      --glass-strong: rgba(255, 253, 249, 0.9);
+      --ink: #1b1917;
+      --muted: #6b645c;
+      --dark-pill: #1c1b19;
+      --line: rgba(120, 108, 94, 0.16);
+      --margin: rgba(180, 96, 86, 0.35);
+      --border: rgba(255, 255, 255, 0.65);
     }
 
     * { box-sizing: border-box; }
@@ -24,623 +26,661 @@
       font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
       color: var(--ink);
       background:
-        radial-gradient(circle at 15% 10%, rgba(255,255,255,0.92) 0%, transparent 45%),
-        radial-gradient(circle at 85% 90%, rgba(147,197,253,0.35) 0%, transparent 50%),
-        linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
-      padding: 22px;
+        linear-gradient(180deg, rgba(35, 32, 29, 0.28) 0%, rgba(35, 32, 29, 0.42) 100%),
+        radial-gradient(circle at 72% 28%, rgba(255, 224, 186, 0.45), transparent 45%),
+        linear-gradient(155deg, #b8ada0 0%, #8f867b 42%, #57524c 100%);
+      padding: 24px;
       overflow-x: hidden;
     }
 
-    .app-shell {
-      max-width: 1240px;
+    .frame {
+      max-width: 1280px;
       margin: 0 auto;
-      display: grid;
-      grid-template-columns: 295px 1fr;
-      gap: 24px;
-      align-items: start;
+      padding: 22px;
+      border-radius: 34px;
+      background: var(--glass);
+      backdrop-filter: blur(22px) saturate(125%);
+      border: 1px solid var(--border);
+      box-shadow: 0 36px 90px rgba(15, 14, 12, 0.42);
     }
 
-    .sidebar {
-      position: sticky;
-      top: 22px;
-      padding: 18px 14px;
-      border-radius: 26px;
-      background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow:
-        0 24px 48px -18px rgba(15, 23, 42, 0.28),
-        0 2px 0 #ffffff inset,
-        0 -4px 0 #cbd5e1 inset;
+    /* Верхний бар как на референсе */
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 4px 8px 16px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.28);
-      margin-bottom: 14px;
     }
 
-    .brand-badge {
-      width: 46px;
-      height: 46px;
-      border-radius: 15px;
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--dark-pill);
+      color: #f6f2ec;
       display: grid;
       place-items: center;
-      font-size: 22px;
-      color: #fff;
-      background: linear-gradient(145deg, #3b82f6, #1e40af);
-      box-shadow: 0 10px 18px -6px rgba(30, 64, 175, 0.55), 0 -3px 0 rgba(15,23,42,0.28) inset;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
     }
 
-    .brand h1 { font-size: 16px; margin: 0; font-weight: 800; }
-    .brand p { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
-
-    .nav-btn, .sub-btn {
-      width: 100%;
-      border: none;
-      cursor: pointer;
-      text-align: left;
-      font-weight: 700;
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-    }
-
-    .nav-btn {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 14px;
-      margin-bottom: 8px;
-      border-radius: 15px;
+    .brand-title {
       font-size: 14px;
-      color: var(--ink);
-      background: linear-gradient(180deg, #ffffff, #e9eef5);
-      box-shadow: 0 4px 0 #cbd5e1, 0 10px 18px -12px rgba(15, 23, 42, 0.35);
-    }
-
-    .nav-btn.active {
-      color: #fff;
-      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
-      box-shadow: 0 5px 0 #1e3a8a, 0 14px 24px -10px rgba(29, 78, 216, 0.65);
-    }
-
-    .nav-left { display: flex; align-items: center; gap: 10px; }
-
-    .years-drawer {
-      display: none;
-      margin: -2px 0 10px 12px;
-      padding: 8px 8px 6px 12px;
-      border-left: 3px solid #93c5fd;
-      border-radius: 0 14px 14px 0;
-      background: rgba(255, 255, 255, 0.65);
-    }
-    .years-drawer.open { display: block; }
-
-    .years-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-
-    .sub-btn {
-      padding: 8px 6px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      text-align: center;
-      color: #334155;
-      background: #ffffff;
-      box-shadow: 0 2px 0 #cbd5e1;
-    }
-    .sub-btn.active {
-      color: #fff;
-      background: linear-gradient(180deg, #2563eb, #1d4ed8);
-      box-shadow: 0 3px 0 #1e3a8a;
-    }
-
-    .notebook {
-      position: relative;
-      padding: 28px 30px 34px 62px;
-      border-radius: 26px;
-      background-color: var(--paper);
-      background-image:
-        linear-gradient(90deg, transparent 48px, var(--margin) 48px, var(--margin) 50px, transparent 50px),
-        repeating-linear-gradient(to bottom, transparent 0px, transparent 34px, var(--line) 34px, var(--line) 35px);
-      border: 1px solid rgba(255,255,255,0.95);
-      box-shadow: -6px 0 0 #e2e8f0, -11px 0 0 #cbd5e1, -16px 0 0 #94a3b8, 0 28px 56px -20px rgba(15, 23, 42, 0.35);
-    }
-
-    .notebook::before {
-      content: "";
-      position: absolute;
-      left: 14px;
-      top: 20px;
-      bottom: 20px;
-      width: 14px;
-      background: repeating-linear-gradient(to bottom, #475569 0px, #475569 10px, transparent 10px, transparent 28px);
-      opacity: 0.5;
-      border-radius: 99px;
-    }
-
-    .top-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .portal-switch {
-      display: inline-flex;
-      gap: 6px;
-      padding: 6px;
-      border-radius: 16px;
-      background: #e2e8f0;
-      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.16);
-    }
-
-    .portal-btn {
-      border: none;
-      padding: 10px 16px;
-      border-radius: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
       font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      background: transparent;
+    }
+
+    .brand-sub {
+      font-size: 12px;
       color: var(--muted);
     }
 
-    .portal-btn.active {
-      color: #fff;
-      background: linear-gradient(180deg, #0ea5e9, #0369a1);
-      box-shadow: 0 3px 0 #0c4a6e;
+    .pill-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.7);
     }
 
-    .chips-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      color: var(--ink);
+      transition: all 0.18s ease;
+    }
+
+    .pill-btn.active {
+      background: var(--dark-pill);
+      color: #f8f5f0;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+    }
+
+    .meta-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
 
     .chip {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 13px;
+      padding: 8px 14px;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      background: linear-gradient(180deg, #ffffff, #f1f5f9);
-      box-shadow: 0 3px 0 #cbd5e1;
+      font-size: 12.5px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255,255,255,0.75);
     }
 
-    .chip button {
+    .chip button, .dark-btn {
       border: none;
-      background: #dbeafe;
-      color: #1d4ed8;
-      font-weight: 700;
-      font-size: 12px;
-      padding: 3px 9px;
       border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
       cursor: pointer;
+      background: var(--dark-pill);
+      color: #f7f4ef;
     }
 
-    .family-code-banner {
+    .chip button { padding: 4px 10px; font-size: 11.5px; }
+
+    /* Основная сетка: вертикальный док слева + тетрадный холст справа */
+    .layout {
+      display: grid;
+      grid-template-columns: 84px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .dock {
+      position: sticky;
+      top: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 16px 32px rgba(24, 21, 18, 0.12);
+    }
+
+    .dock-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 700;
+      transition: all 0.16s ease;
+    }
+
+    .dock-btn span:first-child { font-size: 17px; }
+    .dock-btn:hover { background: rgba(28, 27, 25, 0.08); }
+    .dock-btn.active {
+      background: var(--dark-pill);
+      color: #f7f4ef;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .years-popover {
+      display: none;
+      position: fixed;
+      left: 138px;
+      top: 280px;
+      width: 220px;
+      padding: 14px;
+      border-radius: 24px;
+      background: rgba(247, 244, 239, 0.96);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.85);
+      box-shadow: 0 24px 50px rgba(0,0,0,0.28);
+      z-index: 40;
+    }
+    .years-popover.open { display: block; }
+
+    .years-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .year-chip {
+      border: none;
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: rgba(255,255,255,0.8);
+      color: var(--ink);
+    }
+    .year-chip.active { background: var(--dark-pill); color: #fff; }
+
+    /* Тетрадный лист в стиле референса */
+    .paper {
+      position: relative;
+      padding: 30px 32px 34px 62px;
+      border-radius: 28px;
+      background-color: var(--sand);
+      background-image:
+        linear-gradient(90deg, transparent 48px, var(--margin) 48px, var(--margin) 49.5px, transparent 49.5px),
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 35px, var(--line) 35px, var(--line) 36px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 20px 46px rgba(24, 21, 18, 0.14);
+    }
+
+    .banner {
       display: none;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      padding: 12px 16px;
-      margin-bottom: 16px;
-      border-radius: 16px;
-      background: linear-gradient(180deg, #eff6ff, #dbeafe);
-      border: 1px solid #93c5fd;
-      box-shadow: 0 4px 0 #93c5fd;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      border-radius: 20px;
+      background: rgba(28, 27, 25, 0.9);
+      color: #f7f4ef;
     }
-    .family-code-banner.visible { display: flex; }
+    .banner.visible { display: flex; }
 
-    .code-badge {
+    .code-tag {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 15px;
-      font-weight: 800;
       padding: 4px 10px;
-      border-radius: 10px;
-      background: #fff;
-      color: #1e3a8a;
-      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      font-weight: 700;
+      margin: 0 6px;
     }
 
-    .heading-row h2 { margin: 0 0 4px; font-size: 26px; font-weight: 800; }
-    .heading-row p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+    .hero-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    h1.title {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 400;
+      font-size: clamp(30px, 4.2vw, 48px);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
 
     .composer {
       display: grid;
       grid-template-columns: 1fr auto;
       gap: 10px;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
     }
 
     .composer input {
-      padding: 13px 16px;
-      border-radius: 16px;
-      border: 1.5px solid #cbd5e1;
-      background: #ffffff;
+      padding: 14px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(28, 27, 25, 0.18);
+      background: var(--glass-strong);
       font-size: 15px;
+      color: var(--ink);
       outline: none;
-      box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.07);
     }
-    .composer input:focus { border-color: var(--accent); }
 
-    .btn-3d {
+    .composer input:focus { border-color: var(--dark-pill); }
+
+    .btn-pill {
       border: none;
-      border-radius: 14px;
-      padding: 11px 18px;
-      font-size: 14px;
-      font-weight: 700;
-      color: #fff;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-size: 13.5px;
+      font-weight: 600;
       cursor: pointer;
+      transition: transform 0.12s ease;
     }
-    .btn-save { background: linear-gradient(180deg, #22c55e, #15803d); box-shadow: 0 4px 0 #14532d; }
-    .btn-share { background: linear-gradient(180deg, #3b82f6, #1d4ed8); box-shadow: 0 4px 0 #1e3a8a; }
-    .btn-ghost { background: linear-gradient(180deg, #f1f5f9, #cbd5e1); color: #0f172a; box-shadow: 0 4px 0 #94a3b8; }
+    .btn-pill:active { transform: scale(0.98); }
+    .btn-dark { background: var(--dark-pill); color: #f7f4ef; }
+    .btn-soft { background: rgba(255, 255, 255, 0.78); color: var(--ink); border: 1px solid rgba(28,27,25,0.14); }
 
-    .plan-list { display: flex; flex-direction: column; gap: 12px; }
+    .list { display: flex; flex-direction: column; gap: 12px; }
 
-    .plan-item {
+    .item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
-      padding: 14px 16px;
-      border-radius: 18px;
-      background: linear-gradient(180deg, #ffffff, #f8fafc);
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 5px 0 #cbd5e1, 0 12px 22px -16px rgba(15, 23, 42, 0.35);
+      gap: 16px;
+      padding: 16px 20px;
+      border-radius: 22px;
+      background: var(--glass-strong);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 12px 24px rgba(24, 21, 18, 0.08);
     }
-    .plan-main { display: flex; flex-direction: column; gap: 5px; }
-    .plan-text { font-size: 16px; font-weight: 600; }
-    .plan-text.done { text-decoration: line-through; color: #94a3b8; }
-    .plan-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--muted); }
-    .pill { background: #eef2ff; color: #334155; padding: 3px 9px; border-radius: 999px; font-weight: 600; }
 
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .act-btn { border: none; border-radius: 12px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer; color: #fff; }
-    .act-done { background: linear-gradient(180deg, #10b981, #047857); box-shadow: 0 3px 0 #064e3b; }
-    .act-edit { background: linear-gradient(180deg, #f59e0b, #b45309); box-shadow: 0 3px 0 #78350f; }
-    .act-share { background: linear-gradient(180deg, #3b82f6, #1d4ed8); box-shadow: 0 3px 0 #1e3a8a; }
-    .act-unshare { background: linear-gradient(180deg, #8b5cf6, #5b21b6); box-shadow: 0 3px 0 #4c1d95; }
-    .act-del { background: linear-gradient(180deg, #ef4444, #b91c1c); box-shadow: 0 3px 0 #7f1d1d; }
+    .item-text { font-size: 16px; font-weight: 600; }
+    .item-text.done { text-decoration: line-through; color: var(--muted); }
+    .item-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; font-size: 12px; color: var(--muted); }
+    .tag { padding: 3px 10px; border-radius: 999px; background: rgba(28,27,25,0.06); }
+
+    .item-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .act {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .act-done { background: var(--dark-pill); color: #fff; }
+    .act-edit { background: rgba(28,27,25,0.1); color: var(--ink); }
+    .act-unshare { background: #8c4a3c; color: #fff; }
+    .act-share { background: #3f5c4d; color: #fff; }
+    .act-del { background: rgba(160, 48, 38, 0.14); color: #8c231a; }
 
     .empty {
+      padding: 36px 20px;
       text-align: center;
-      padding: 32px 16px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.58);
       color: var(--muted);
-      background: rgba(255, 255, 255, 0.78);
-      border-radius: 18px;
-      border: 1px dashed #cbd5e1;
     }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(5px);
+      background: rgba(20, 18, 16, 0.55);
+      backdrop-filter: blur(8px);
       display: none;
       place-items: center;
-      z-index: 50;
+      z-index: 60;
       padding: 16px;
     }
     .modal-backdrop.open { display: grid; }
 
     .modal {
       width: 100%;
-      max-width: 450px;
-      background: #fff;
-      border-radius: 24px;
-      padding: 24px;
-      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+      max-width: 440px;
+      padding: 26px;
+      border-radius: 28px;
+      background: var(--sand);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
     }
-    .modal h3 { margin: 0 0 8px; font-size: 20px; }
-    .modal p { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.45; }
-    .modal label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .modal h3 { margin: 0 0 8px; font-family: Georgia, serif; font-weight: 400; font-size: 26px; }
+    .modal p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+    .modal label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: var(--muted); }
     .modal input {
       width: 100%;
-      padding: 11px 14px;
-      border-radius: 13px;
-      border: 2px solid #cbd5e1;
-      font-size: 15px;
-      margin-bottom: 12px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(28,27,25,0.2);
+      background: #fff;
+      font-size: 14px;
+      margin-bottom: 14px;
     }
     .modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 
-    #confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 100; overflow: hidden; }
-    .confetti-piece {
+    #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 100; overflow: hidden; }
+    .piece {
       position: absolute;
       top: -20px;
-      width: 10px;
-      height: 16px;
+      width: 9px;
+      height: 15px;
       border-radius: 3px;
-      animation: fall 1.35s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+      animation: drop 1.3s ease-out forwards;
     }
-    @keyframes fall {
+    @keyframes drop {
       0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(105vh) rotate(680deg); opacity: 0; }
+      100% { transform: translateY(105vh) rotate(640deg); opacity: 0; }
     }
 
-    @media (max-width: 900px) {
-      .app-shell { grid-template-columns: 1fr; }
-      .sidebar { position: static; }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .dock { position: static; flex-direction: row; flex-wrap: wrap; border-radius: 24px; justify-content: center; }
+      .years-popover { left: 20px; right: 20px; width: auto; top: 180px; }
+      .paper { padding: 22px 16px 26px 38px; }
       .composer { grid-template-columns: 1fr; }
-      .notebook { padding: 20px 16px 24px 42px; }
     }
   </style>
 </head>
 <body>
-  <div id="confetti-layer"></div>
+  <div id="confetti"></div>
 
-  <div class="app-shell">
-    <aside class="sidebar">
+  <div class="frame">
+    <header class="top-header">
       <div class="brand">
-        <div class="brand-badge">📓</div>
+        <div class="brand-mark">S</div>
         <div>
-          <h1>3D Тетрадь-План</h1>
-          <p id="sync-status">Локальный режим</p>
+          <div class="brand-title">Spaces Planner</div>
+          <div class="brand-sub" id="sync-label">Локальный режим</div>
         </div>
       </div>
 
-      <button class="nav-btn" id="nav-day" onclick="selectPeriod('day')">
-        <span class="nav-left"><span>☀️</span><span>Планы на день</span></span>
-      </button>
-      <button class="nav-btn" id="nav-week" onclick="selectPeriod('week')">
-        <span class="nav-left"><span>📅</span><span>Планы на неделю</span></span>
-      </button>
-      <button class="nav-btn" id="nav-month" onclick="selectPeriod('month')">
-        <span class="nav-left"><span>🗓️</span><span>Планы на месяц</span></span>
-      </button>
-      <button class="nav-btn" id="nav-year" onclick="toggleYearDrawer()">
-        <span class="nav-left"><span>🎯</span><span>Планы на год</span></span>
-        <span id="year-caret">▾</span>
-      </button>
-      <div class="years-drawer" id="years-drawer">
+      <div class="pill-bar">
+        <button class="pill-btn active" id="tab-mine" onclick="setPortal('mine')">Мой портал</button>
+        <button class="pill-btn" id="tab-family" onclick="setPortal('family')">Семейный портал</button>
+      </div>
+
+      <div class="meta-actions">
+        <div class="chip">
+          <span>Имя: <strong id="ui-author">Гость</strong></span>
+          <button onclick="openIdentity()">Изменить</button>
+        </div>
+        <div class="chip">
+          <span>Код: <strong id="ui-code">FAM-7392</strong></span>
+          <button onclick="openIdentity()">Сменить</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="dock">
+        <button class="dock-btn active" id="nav-day" onclick="selectPeriod('day')"><span>☀️</span><span>День</span></button>
+        <button class="dock-btn" id="nav-week" onclick="selectPeriod('week')"><span>📅</span><span>Неделя</span></button>
+        <button class="dock-btn" id="nav-month" onclick="selectPeriod('month')"><span>🗓️</span><span>Месяц</span></button>
+        <button class="dock-btn" id="nav-year" onclick="toggleYears()"><span>🎯</span><span>Год</span></button>
+        <button class="dock-btn" id="nav-decade" onclick="selectPeriod('decade')"><span>🚀</span><span>10 лет</span></button>
+        <button class="dock-btn" id="nav-newyear" onclick="selectPeriod('newyear')"><span>🎄</span><span>Новый год</span></button>
+      </aside>
+
+      <div class="years-popover" id="years-popover">
+        <div style="font-size:12px; font-weight:700; color:var(--muted);">Годы 2027–2035</div>
         <div class="years-grid" id="years-grid"></div>
       </div>
-      <button class="nav-btn" id="nav-decade" onclick="selectPeriod('decade')">
-        <span class="nav-left"><span>🚀</span><span>Планы на 10 лет</span></span>
-      </button>
-      <button class="nav-btn" id="nav-newyear" onclick="selectPeriod('newyear')">
-        <span class="nav-left"><span>🎄</span><span>Планы на Новый год</span></span>
-      </button>
-    </aside>
 
-    <main class="notebook">
-      <div class="top-bar">
-        <div class="portal-switch">
-          <button class="portal-btn active" id="tab-mine" onclick="setPortal('mine')">👤 Мой портал</button>
-          <button class="portal-btn" id="tab-family" onclick="setPortal('family')">👨‍👩‍👧‍👦 Семейный портал</button>
-        </div>
-        <div class="chips-right">
-          <div class="chip">
-            <span>Имя: <strong id="current-author">Гость</strong></span>
-            <button onclick="openIdentityModal()">Изменить</button>
+      <main class="paper">
+        <div class="banner" id="family-banner">
+          <div>
+            Защитный код семьи: <span class="code-tag" id="banner-code">FAM-7392</span>
+            <span style="font-size:13px; opacity:0.85;">Отправь код родным вместе со ссылкой</span>
           </div>
-          <div class="chip">
-            <span>Код: <strong id="current-code">FAM-7392</strong></span>
-            <button onclick="openIdentityModal()">Сменить</button>
+          <button class="btn-pill btn-soft" onclick="copyInvite()">Скопировать код и ссылку</button>
+        </div>
+
+        <div class="hero-row">
+          <div>
+            <div class="eyebrow" id="ui-eyebrow">МОЙ ПОРТАЛ · ЛИЧНАЯ ТЕТРАДЬ</div>
+            <h1 class="title" id="ui-title">Планы на день</h1>
+            <p class="subtitle" id="ui-subtitle"></p>
           </div>
         </div>
-      </div>
 
-      <div class="family-code-banner" id="family-code-banner">
-        <div>
-          🔐 Код нашей семьи: <span class="code-badge" id="banner-code">FAM-7392</span>
-          <span style="font-size:13px; color:#334155; margin-left:6px;">Отправь код родным вместе со ссылкой</span>
-        </div>
-        <button class="btn-3d btn-share" style="padding:8px 14px;" onclick="copyInvite()">Скопировать код и ссылку</button>
-      </div>
+        <form class="composer" onsubmit="onSubmitPlan(event)">
+          <input id="plan-input" type="text" placeholder="Напиши новый план..." required />
+          <button class="btn-pill btn-dark" type="submit">Сохранить</button>
+        </form>
 
-      <div class="heading-row">
-        <h2 id="view-title">Планы на день</h2>
-        <p id="view-subtitle"></p>
-      </div>
-
-      <form class="composer" onsubmit="handleComposerSubmit(event)">
-        <input id="plan-input" type="text" placeholder="Напиши свой план..." required />
-        <button class="btn-3d btn-save" type="submit">Сохранить</button>
-      </form>
-
-      <div class="plan-list" id="plan-list"></div>
-    </main>
+        <div class="list" id="plan-list"></div>
+      </main>
+    </div>
   </div>
 
-  <!-- Модалка имени и защитного кода семьи -->
+  <!-- Модалка имени и кода семьи -->
   <div class="modal-backdrop" id="identity-modal">
     <div class="modal">
-      <h3>Вход в планировщик</h3>
-      <p>Укажи своё имя и защитный код семьи. По этому коду родные войдут в общий портал.</p>
-      <label for="author-input">Твоё имя</label>
-      <input id="author-input" type="text" placeholder="Например: Богдан, Мама, Папа..." maxlength="32" />
-      <label for="code-input">Код семьи</label>
-      <input id="code-input" type="text" placeholder="Например: FAM-7392" maxlength="20" />
+      <h3>Вход в семейное пространство</h3>
+      <p>Укажи своё имя и защитный код семьи, чтобы общие планы оставались только между своими.</p>
+      <label for="input-author">Твоё имя</label>
+      <input id="input-author" type="text" placeholder="Например: Богдан, Мама, Папа..." maxlength="32" />
+      <label for="input-code">Код семьи</label>
+      <input id="input-code" type="text" placeholder="Например: FAM-7392" maxlength="20" />
       <div class="modal-actions">
-        <button class="btn-3d btn-ghost" onclick="generateRandomCode()">Новый код</button>
-        <button class="btn-3d btn-save" onclick="saveIdentity()">Сохранить</button>
+        <button class="btn-pill btn-soft" onclick="randomCode()">Новый код</button>
+        <button class="btn-pill btn-dark" onclick="saveIdentity()">Сохранить</button>
       </div>
     </div>
   </div>
 
-  <!-- Модалка подтверждения перед публикацией в семейный портал -->
+  <!-- Модалка выбора: поделиться или оставить себе -->
   <div class="modal-backdrop" id="share-modal">
     <div class="modal">
-      <h3>Поделиться этим планом с семьёй?</h3>
-      <p id="share-preview-text"></p>
-      <p style="font-size:13px;">После нажатия «Да» план попадёт в семейный портал под кодом <strong id="share-code-label"></strong>.</p>
+      <h3>Поделиться планом с семьёй?</h3>
+      <p id="share-preview"></p>
       <div class="modal-actions">
-        <button class="btn-3d btn-ghost" onclick="finalizeSavePlan(false)">Нет, оставить мне</button>
-        <button class="btn-3d btn-share" onclick="finalizeSavePlan(true)">Да, поделиться</button>
+        <button class="btn-pill btn-soft" onclick="finishSave(false)">Нет, оставить мне</button>
+        <button class="btn-pill btn-dark" onclick="finishSave(true)">Да, поделиться</button>
       </div>
     </div>
   </div>
 
   <script>
-    // Включи CLOUD_CONFIG и вставь URL + anonKey из Supabase, чтобы синхронизация шла между всеми телефонами
-    const CLOUD_CONFIG = {
-      enabled: false,
-      url: "",
-      anonKey: "",
-      table: "plans"
-    };
-
+    const CLOUD_CONFIG = { enabled: false, url: "", anonKey: "", table: "plans" };
     const YEARS = [2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035];
-    const LABELS = {
+    const TITLES = {
       day: "Планы на день",
       week: "Планы на неделю",
       month: "Планы на месяц",
-      year: "Планы на год",
       decade: "Планы на 10 лет",
       newyear: "Планы на Новый год"
     };
 
-    const STORAGE_KEY = "family_planner_3d_v4";
-    const AUTHOR_KEY = "family_planner_author_v4";
-    const CODE_KEY = "family_planner_code_v4";
+    const KEY_STATE = "spaces_planner_state_v1";
+    const KEY_AUTHOR = "spaces_planner_author_v1";
+    const KEY_CODE = "spaces_planner_code_v1";
 
-    let state = loadLocal();
+    let plans = loadPlans();
     let pendingText = "";
-    let currentPeriod = "day";
-    let yearDrawerOpen = false;
-    let currentPortal = "mine";
+    let period = "day";
+    let portal = "mine";
+    let yearsOpen = false;
 
-    function loadLocal() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+    function loadPlans() {
+      try { return JSON.parse(localStorage.getItem(KEY_STATE) || "[]"); }
       catch { return []; }
     }
-    function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-    function getAuthor() { return localStorage.getItem(AUTHOR_KEY) || ""; }
-    function getFamilyCode() {
-      let code = localStorage.getItem(CODE_KEY);
-      if (!code) {
-        code = "FAM-" + Math.floor(1000 + Math.random() * 9000);
-        localStorage.setItem(CODE_KEY, code);
-      }
-      return code;
+    function savePlans() { localStorage.setItem(KEY_STATE, JSON.stringify(plans)); }
+    function getAuthor() { return localStorage.getItem(KEY_AUTHOR) || ""; }
+    function getCode() {
+      let c = localStorage.getItem(KEY_CODE);
+      if (!c) { c = "FAM-" + Math.floor(1000 + Math.random() * 9000); localStorage.setItem(KEY_CODE, c); }
+      return c;
     }
 
-    function openIdentityModal() {
-      document.getElementById("author-input").value = getAuthor();
-      document.getElementById("code-input").value = getFamilyCode();
+    function openIdentity() {
+      document.getElementById("input-author").value = getAuthor();
+      document.getElementById("input-code").value = getCode();
       document.getElementById("identity-modal").classList.add("open");
-      setTimeout(() => document.getElementById("author-input").focus(), 50);
+      setTimeout(() => document.getElementById("input-author").focus(), 40);
     }
-
-    function generateRandomCode() {
-      document.getElementById("code-input").value = "FAM-" + Math.floor(1000 + Math.random() * 9000);
+    function randomCode() {
+      document.getElementById("input-code").value = "FAM-" + Math.floor(1000 + Math.random() * 9000);
     }
-
     function saveIdentity() {
-      const name = document.getElementById("author-input").value.trim() || "Участник семьи";
-      const code = (document.getElementById("code-input").value.trim() || "FAM-7392").toUpperCase();
-      localStorage.setItem(AUTHOR_KEY, name);
-      localStorage.setItem(CODE_KEY, code);
+      const a = document.getElementById("input-author").value.trim() || "Участник семьи";
+      const c = (document.getElementById("input-code").value.trim() || "FAM-7392").toUpperCase();
+      localStorage.setItem(KEY_AUTHOR, a);
+      localStorage.setItem(KEY_CODE, c);
       document.getElementById("identity-modal").classList.remove("open");
       syncFetch();
-      renderAll();
+      render();
     }
 
     function copyInvite() {
-      const code = getFamilyCode();
-      const text = `Ссылка: ${location.href}\nКод семьи: ${code}`;
-      navigator.clipboard?.writeText(text);
-      alert("Скопировано:\n" + text);
+      const msg = `Ссылка: ${location.href}\nКод семьи: ${getCode()}`;
+      navigator.clipboard?.writeText(msg);
+      alert("Скопировано:\n" + msg);
     }
 
-    function toggleYearDrawer() {
-      yearDrawerOpen = !yearDrawerOpen;
-      if (yearDrawerOpen && !String(currentPeriod).startsWith("year-")) currentPeriod = "year-2027";
-      renderAll();
+    function toggleYears() {
+      yearsOpen = !yearsOpen;
+      if (yearsOpen && !period.startsWith("year-")) period = "year-2027";
+      render();
     }
-    function selectPeriod(period) { currentPeriod = period; renderAll(); }
-    function setPortal(portal) {
-      currentPortal = portal;
-      if (portal === "family") syncFetch();
-      renderAll();
+    function selectPeriod(p) {
+      period = p;
+      yearsOpen = false;
+      render();
+    }
+    function setPortal(p) {
+      portal = p;
+      if (p === "family") syncFetch();
+      render();
     }
 
-    function handleComposerSubmit(e) {
+    function onSubmitPlan(e) {
       e.preventDefault();
-      if (!getAuthor()) { openIdentityModal(); return; }
+      if (!getAuthor()) { openIdentity(); return; }
       const text = document.getElementById("plan-input").value.trim();
       if (!text) return;
       pendingText = text;
-      document.getElementById("share-preview-text").textContent = `План: «${text}»`;
-      document.getElementById("share-code-label").textContent = getFamilyCode();
+      document.getElementById("share-preview").textContent = `План: «${text}» · Код семьи: ${getCode()}`;
       document.getElementById("share-modal").classList.add("open");
     }
 
-    async function finalizeSavePlan(shared) {
+    async function finishSave(shared) {
       document.getElementById("share-modal").classList.remove("open");
       if (!pendingText) return;
       const item = {
         id: Date.now() + "-" + Math.random().toString(36).slice(2, 6),
         text: pendingText,
-        period: currentPeriod,
+        period,
         author: getAuthor() || "Участник семьи",
-        family_code: getFamilyCode(),
+        family_code: getCode(),
         shared,
         done: false
       };
       pendingText = "";
       document.getElementById("plan-input").value = "";
-      state.unshift(item);
-      saveLocal();
+      plans.unshift(item);
+      savePlans();
       await syncUpsert(item);
-      renderAll();
+      render();
     }
 
     async function toggleDone(id) {
-      const item = state.find(p => p.id === id);
+      const item = plans.find(p => p.id === id);
       if (!item) return;
       item.done = !item.done;
-      saveLocal();
+      savePlans();
       await syncUpsert(item);
-      renderAll();
-      if (item.done) spawnConfetti();
+      render();
+      if (item.done) confetti();
     }
 
-    async function editPlan(id) {
-      const item = state.find(p => p.id === id);
+    async function editItem(id) {
+      const item = plans.find(p => p.id === id);
       if (!item) return;
-      const updated = prompt("Изменить план:", item.text);
-      if (updated === null || !updated.trim()) return;
-      item.text = updated.trim();
-      saveLocal();
+      const next = prompt("Изменить план:", item.text);
+      if (next === null || !next.trim()) return;
+      item.text = next.trim();
+      savePlans();
       await syncUpsert(item);
-      renderAll();
+      render();
     }
 
     async function setShared(id, shared) {
-      const item = state.find(p => p.id === id);
+      const item = plans.find(p => p.id === id);
       if (!item) return;
       item.shared = shared;
-      item.family_code = getFamilyCode();
-      saveLocal();
+      item.family_code = getCode();
+      savePlans();
       await syncUpsert(item);
-      renderAll();
+      render();
     }
 
-    async function deletePlan(id) {
-      state = state.filter(p => p.id !== id);
-      saveLocal();
+    async function removeItem(id) {
+      plans = plans.filter(p => p.id !== id);
+      savePlans();
       await syncDelete(id);
-      renderAll();
+      render();
     }
 
     async function syncFetch() {
       if (!CLOUD_CONFIG.enabled || !CLOUD_CONFIG.url || !CLOUD_CONFIG.anonKey) return;
-      const code = encodeURIComponent(getFamilyCode());
       try {
-        const res = await fetch(`${CLOUD_CONFIG.url}/rest/v1/${CLOUD_CONFIG.table}?family_code=eq.${code}&shared=eq.true&select=*`, {
+        const res = await fetch(`${CLOUD_CONFIG.url}/rest/v1/${CLOUD_CONFIG.table}?family_code=eq.${encodeURIComponent(getCode())}&shared=eq.true&select=*`, {
           headers: { apikey: CLOUD_CONFIG.anonKey, Authorization: `Bearer ${CLOUD_CONFIG.anonKey}` }
         });
         if (!res.ok) return;
-        const sharedRows = await res.json();
-        const myPrivate = state.filter(r => !r.shared);
-        state = [...sharedRows, ...myPrivate];
-        saveLocal();
-        renderAll();
+        const rows = await res.json();
+        const priv = plans.filter(p => !p.shared);
+        plans = [...rows, ...priv];
+        savePlans();
+        render();
       } catch {}
     }
 
@@ -670,109 +710,96 @@
       } catch {}
     }
 
-    function spawnConfetti() {
-      const layer = document.getElementById("confetti-layer");
-      const colors = ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#8b5cf6", "#ec4899"];
-      for (let i = 0; i < 42; i++) {
+    function confetti() {
+      const box = document.getElementById("confetti");
+      const palette = ["#1c1b19", "#b46056", "#3f5c4d", "#c89b6e", "#7a8b99"];
+      for (let i = 0; i < 38; i++) {
         const el = document.createElement("div");
-        el.className = "confetti-piece";
+        el.className = "piece";
         el.style.left = Math.random() * 100 + "vw";
-        el.style.background = colors[i % colors.length];
+        el.style.background = palette[i % palette.length];
         el.style.animationDelay = (Math.random() * 0.25) + "s";
-        layer.appendChild(el);
-        setTimeout(() => el.remove(), 1700);
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 1600);
       }
     }
 
-    function getPeriodTitle(period) {
-      if (period.startsWith("year-")) return `Планы на ${period.replace("year-", "")} год`;
-      return LABELS[period] || "Планы";
+    function esc(s) {
+      return s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
     }
 
-    function escapeHtml(str) {
-      return str.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-    }
-
-    function renderAll() {
-      const code = getFamilyCode();
-      document.getElementById("sync-status").textContent =
-        CLOUD_CONFIG.enabled ? "Общая база семьи активна" : "Локальный режим";
-
-      ["day", "week", "month", "decade", "newyear"].forEach(id => {
-        document.getElementById("nav-" + id).classList.toggle("active", currentPeriod === id);
-      });
-
-      const isYearSelected = currentPeriod.startsWith("year-");
-      document.getElementById("nav-year").classList.toggle("active", isYearSelected);
-      document.getElementById("years-drawer").classList.toggle("open", yearDrawerOpen || isYearSelected);
-      document.getElementById("year-caret").textContent = (yearDrawerOpen || isYearSelected) ? "▴" : "▾";
-
-      document.getElementById("years-grid").innerHTML = YEARS.map(y => {
-        const key = `year-${y}`;
-        return `<button class="sub-btn ${currentPeriod === key ? "active" : ""}" onclick="selectPeriod('${key}')">${y}</button>`;
-      }).join("");
-
-      document.getElementById("current-author").textContent = getAuthor() || "Гость";
-      document.getElementById("current-code").textContent = code;
+    function render() {
+      const code = getCode();
+      document.getElementById("sync-label").textContent = CLOUD_CONFIG.enabled ? "Общая база активна" : "Локальный режим";
+      document.getElementById("ui-author").textContent = getAuthor() || "Гость";
+      document.getElementById("ui-code").textContent = code;
       document.getElementById("banner-code").textContent = code;
 
-      document.getElementById("tab-mine").classList.toggle("active", currentPortal === "mine");
-      document.getElementById("tab-family").classList.toggle("active", currentPortal === "family");
-      document.getElementById("family-code-banner").classList.toggle("visible", currentPortal === "family");
+      document.getElementById("tab-mine").classList.toggle("active", portal === "mine");
+      document.getElementById("tab-family").classList.toggle("active", portal === "family");
+      document.getElementById("family-banner").classList.toggle("visible", portal === "family");
 
-      const periodTitle = getPeriodTitle(currentPeriod);
-      document.getElementById("view-title").textContent =
-        currentPortal === "family" ? `Семейный портал · ${periodTitle}` : `Мой портал · ${periodTitle}`;
-      document.getElementById("view-subtitle").textContent =
-        currentPortal === "family"
-          ? `Общие планы семьи (код ${code}). Нажми «Убрать», если передумал делиться.`
-          : "Личный тетрадный лист. Отмечай выполненные дела — появятся конфетти.";
+      ["day", "week", "month", "decade", "newyear"].forEach(id => {
+        document.getElementById("nav-" + id).classList.toggle("active", period === id);
+      });
+      document.getElementById("nav-year").classList.toggle("active", period.startsWith("year-"));
+      document.getElementById("years-popover").classList.toggle("open", yearsOpen);
 
-      const filtered = state.filter(p =>
-        p.period === currentPeriod &&
-        (currentPortal === "family" ? (p.shared && (p.family_code || code) === code) : true)
-      );
+      document.getElementById("years-grid").innerHTML = YEARS.map(y => {
+        const k = "year-" + y;
+        return `<button class="year-chip ${period === k ? "active" : ""}" onclick="selectPeriod('${k}')">${y}</button>`;
+      }).join("");
 
+      const heading = period.startsWith("year-") ? `Планы на ${period.replace("year-", "")} год` : (TITLES[period] || "Планы");
+      document.getElementById("ui-eyebrow").textContent =
+        portal === "family" ? `СЕМЕЙНЫЙ ПОРТАЛ · КОД ${code}` : "МОЙ ПОРТАЛ · ЛИЧНАЯ ТЕТРАДЬ";
+      document.getElementById("ui-title").textContent = heading;
+      document.getElementById("ui-subtitle").textContent =
+        portal === "family"
+          ? "Общие записи родных. Кнопка «Убрать» отзывает план из общего списка."
+          : "Личные записи. Нажми «Отметить», чтобы поставить отметку и запустить фантики.";
+
+      const rows = plans.filter(p => p.period === period && (portal === "family" ? (p.shared && (p.family_code || code) === code) : true));
       const list = document.getElementById("plan-list");
-      if (!filtered.length) {
-        list.innerHTML = `<div class="empty">Пока планов нет. Напиши первый выше ✍️</div>`;
+      if (!rows.length) {
+        list.innerHTML = `<div class="empty">Пока записей нет — добавь первый план выше.</div>`;
         return;
       }
 
-      list.innerHTML = filtered.map(item => {
-        const buttons = currentPortal === "family"
+      list.innerHTML = rows.map(item => {
+        const actions = portal === "family"
           ? `
-            <button class="act-btn act-edit" onclick="editPlan('${item.id}')">Изменить</button>
-            <button class="act-btn act-unshare" onclick="setShared('${item.id}', false)">Убрать</button>
+            <button class="act act-edit" onclick="editItem('${item.id}')">Изменить</button>
+            <button class="act act-unshare" onclick="setShared('${item.id}', false)">Убрать</button>
           `
           : `
-            <button class="act-btn act-done" onclick="toggleDone('${item.id}')">${item.done ? "✓ Выполнено" : "Отметить"}</button>
-            <button class="act-btn act-edit" onclick="editPlan('${item.id}')">Изменить</button>
+            <button class="act act-done" onclick="toggleDone('${item.id}')">${item.done ? "✓ Отмечено" : "Отметить"}</button>
+            <button class="act act-edit" onclick="editItem('${item.id}')">Изменить</button>
             ${item.shared
-              ? `<button class="act-btn act-unshare" onclick="setShared('${item.id}', false)">Убрать из семьи</button>`
-              : `<button class="act-btn act-share" onclick="setShared('${item.id}', true)">Поделиться</button>`
+              ? `<button class="act act-unshare" onclick="setShared('${item.id}', false)">Убрать из семьи</button>`
+              : `<button class="act act-share" onclick="setShared('${item.id}', true)">Поделиться</button>`
             }
-            <button class="act-btn act-del" onclick="deletePlan('${item.id}')">Удалить</button>
+            <button class="act act-del" onclick="removeItem('${item.id}')">Удалить</button>
           `;
 
         return `
-          <div class="plan-item">
-            <div class="plan-main">
-              <div class="plan-text ${item.done && currentPortal !== "family" ? "done" : ""}">${escapeHtml(item.text)}</div>
-              <div class="plan-meta">
-                <span class="pill">👤 ${escapeHtml(item.author)}</span>
-                <span class="pill">🔐 ${escapeHtml(item.family_code || code)}</span>
-                <span class="pill">${item.shared ? "👨‍👩‍👧‍👦 В семье" : "🔒 Только у меня"}</span>
+          <div class="item">
+            <div>
+              <div class="item-text ${item.done && portal !== "family" ? "done" : ""}">${esc(item.text)}</div>
+              <div class="item-meta">
+                <span class="tag">${esc(item.author)}</span>
+                <span class="tag">${esc(item.family_code || code)}</span>
+                <span class="tag">${item.shared ? "В семье" : "Только у меня"}</span>
               </div>
             </div>
-            <div class="actions">${buttons}</div>
+            <div class="item-actions">${actions}</div>
           </div>
         `;
       }).join("");
     }
 
-    renderAll();
-    if (!getAuthor()) openIdentityModal();
+    render();
+    if (!getAuthor()) openIdentity();
     syncFetch();
     setInterval(syncFetch, 15000);
   </script>
