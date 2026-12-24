@@ -95,6 +95,7 @@
     }
     .btn-light { background: rgba(28,27,25,0.12); color: var(--ink); }
     .btn-warn { background: #8c4a3c; color: #fff; }
+    .btn.music-on { background: #3f5e4b; color: #fff; }
     .paper {
       position: relative;
       padding: 26px 26px 26px 46px;
@@ -252,12 +253,22 @@
       transform: translateY(8px);
       transition: 0.2s;
       pointer-events: none;
-      z-index: 60;
+      z-index: 80;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 70;
+    }
   </style>
 </head>
 <body>
+  <canvas id="fx-canvas"></canvas>
+
   <div class="frame">
     <div class="top">
       <div>
@@ -273,6 +284,7 @@
       <div class="chips">
         <div class="chip">Имя: <strong id="ui-author">Не задано</strong> <button onclick="openJoinModal(false)">Изм.</button></div>
         <div class="chip">Код: <strong id="ui-code">—</strong> <button onclick="openJoinModal(false)">Код</button></div>
+        <button class="btn btn-light" id="music-btn" onclick="toggleMusic()">Музыка: выкл</button>
         <button class="btn btn-light" onclick="copyInviteLink()">Скопировать ссылку</button>
         <button class="btn btn-light" onclick="copyCodeOnly()">Код</button>
       </div>
@@ -346,6 +358,7 @@
     const KEY_CODE = "sp_fb_code_v1";
     const KEY_YEAR = "sp_fb_year_v1";
     const KEY_JOINED_CODES = "sp_fb_joined_codes_v1";
+    const KEY_OWNER_ID = "sp_fb_owner_id_v1";
 
     const YEARS = [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035];
     const PERIODS = ["day", "week", "month", "year"];
@@ -363,6 +376,155 @@
 
     const periodLabel = { day: "день", week: "неделю", month: "месяц", year: "год" };
 
+    function getOwnerId() {
+      let id = localStorage.getItem(KEY_OWNER_ID);
+      if (!id) {
+        id = "u_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
+        localStorage.setItem(KEY_OWNER_ID, id);
+      }
+      return id;
+    }
+
+    // --- Лепестки, конфетти и музыка (Web Audio API) ---
+    let audioCtx = null;
+    let musicTimer = null;
+    let musicOn = false;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playDoneChime() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        const start = ctx.currentTime + idx * 0.07;
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.08, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.48);
+      });
+    }
+
+    function toggleMusic() {
+      const btn = document.getElementById("music-btn");
+      if (!musicOn) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        musicOn = true;
+        btn.classList.add("music-on");
+        btn.textContent = "Музыка: вкл";
+        const chordNotes = [261.63, 329.63, 392.0, 493.88, 587.33];
+        let step = 0;
+        const playSoftNote = () => {
+          if (!musicOn || !audioCtx) return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = chordNotes[step % chordNotes.length];
+          step++;
+          const now = audioCtx.currentTime;
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.025, now + 0.35);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 2.5);
+        };
+        playSoftNote();
+        musicTimer = setInterval(playSoftNote, 1800);
+        showToast("Мягкая музыка включена");
+      } else {
+        musicOn = false;
+        clearInterval(musicTimer);
+        musicTimer = null;
+        btn.classList.remove("music-on");
+        btn.textContent = "Музыка: выкл";
+        showToast("Музыка выключена");
+      }
+    }
+
+    const fxCanvas = document.getElementById("fx-canvas");
+    const fxCtx = fxCanvas.getContext("2d");
+    let particles = [];
+    let fxRaf = null;
+
+    function resizeFx() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeFx);
+    resizeFx();
+
+    function launchPetalsAndConfetti() {
+      const colors = ["#f7b2bd", "#ffd6e0", "#f4d35e", "#90be6d", "#f9844a", "#a8dadc", "#fff1e6"];
+      for (let i = 0; i < 65; i++) {
+        const isPetal = i % 2 === 0;
+        particles.push({
+          x: Math.random() * fxCanvas.width,
+          y: -20 - Math.random() * 140,
+          vx: (Math.random() - 0.5) * 2.6,
+          vy: 1.8 + Math.random() * 3.2,
+          size: isPetal ? 7 + Math.random() * 7 : 5 + Math.random() * 6,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.14,
+          sway: Math.random() * Math.PI * 2,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          isPetal,
+          alpha: 1
+        });
+      }
+      if (!fxRaf) tickFx();
+    }
+
+    function tickFx() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      particles = particles.filter(p => p.y < fxCanvas.height + 40 && p.alpha > 0.05);
+      for (const p of particles) {
+        p.sway += 0.06;
+        p.x += p.vx + Math.sin(p.sway) * 0.8;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        if (p.y > fxCanvas.height * 0.78) p.alpha -= 0.025;
+
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, p.alpha);
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate(p.rot);
+        fxCtx.fillStyle = p.color;
+        if (p.isPetal) {
+          fxCtx.beginPath();
+          fxCtx.ellipse(0, 0, p.size * 0.75, p.size * 0.42, 0, 0, Math.PI * 2);
+          fxCtx.fill();
+        } else {
+          fxCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+        }
+        fxCtx.restore();
+      }
+      if (particles.length) {
+        fxRaf = requestAnimationFrame(tickFx);
+      } else {
+        fxRaf = null;
+      }
+    }
+
+    // --- Основная логика порталов ---
     function showToast(text) {
       const el = document.getElementById("toast");
       el.textContent = text;
@@ -383,14 +545,27 @@
       localStorage.setItem(KEY_JOINED_CODES, JSON.stringify(list));
     }
 
+    function normalizeName(name) {
+      return String(name || "").trim().toLowerCase();
+    }
+
     function getAuthor() { return (localStorage.getItem(KEY_AUTHOR) || "").trim(); }
     function getCode() {
       const c = (localStorage.getItem(KEY_CODE) || "").trim().toUpperCase();
       return c || (urlCode || "БАЙДАН");
     }
 
+    function isOwner(item) {
+      if (!item) return false;
+      const myOwnerId = getOwnerId();
+      if (item.owner_id && item.owner_id === myOwnerId) return true;
+      const me = normalizeName(getAuthor());
+      const author = normalizeName(item.author);
+      return Boolean(!item.owner_id && me && author && me === author);
+    }
+
     function myStorageKey() {
-      const authorKey = (getAuthor() || "guest").toLowerCase();
+      const authorKey = normalizeName(getAuthor()) || "guest";
       const codeKey = getCode().toUpperCase();
       return `${KEY_PLANS_PREFIX}${codeKey}__${authorKey}`;
     }
@@ -414,7 +589,7 @@
       document.getElementById("modal-cancel").style.display = requireJoin ? "none" : "inline-block";
       document.getElementById("join-hint").textContent = urlCode
         ? `Откроется твой личный портал. Введи своё имя и подтверди код ${urlCode}, чтобы при желании делиться в семейный портал.`
-        : "Напиши своё имя и код семьи. В «Моём портале» будут только твои планы, а по галочке «В семью» они уйдут в общий портал.";
+        : "Напиши своё имя и код семьи. Удалять планы из семейного портала сможет только их автор.";
       document.getElementById("join-modal").classList.add("show");
       setTimeout(() => document.getElementById("modal-author").focus(), 50);
     }
@@ -430,6 +605,7 @@
       const code = document.getElementById("modal-code").value.trim().toUpperCase();
       if (!author || !code) return;
 
+      getOwnerId();
       localStorage.setItem(KEY_AUTHOR, author);
       localStorage.setItem(KEY_CODE, code);
       markCodeJoined(code);
@@ -578,6 +754,7 @@
           period: item.period,
           year: item.year,
           author: item.author,
+          owner_id: item.owner_id || getOwnerId(),
           family_code: item.family_code,
           shared: true,
           done: Boolean(item.done)
@@ -617,6 +794,7 @@
         period: selectedPeriod,
         year: selectedYear,
         author: getAuthor(),
+        owner_id: getOwnerId(),
         family_code: getCode(),
         shared: share,
         done: false
@@ -635,8 +813,8 @@
 
     async function shareFromMine(id) {
       const item = getMyPlans().find(p => String(p.id) === String(id));
-      if (!item) return;
-      const updated = { ...item, shared: true };
+      if (!item || !isOwner(item)) return;
+      const updated = { ...item, owner_id: item.owner_id || getOwnerId(), shared: true };
       saveMyPlans(getMyPlans().map(p => String(p.id) === String(id) ? updated : p));
       await pushFamilyPlan(updated);
       await loadFamily();
@@ -645,23 +823,55 @@
     }
 
     async function toggleDone(id) {
-      const mine = getMyPlans().map(p => String(p.id) === String(id) ? { ...p, done: !p.done } : p);
-      saveMyPlans(mine);
-      const fam = familyPlans.find(p => String(p.id) === String(id));
-      if (fam) {
-        const updated = { ...fam, done: !fam.done };
-        await pushFamilyPlan(updated);
+      const mineItem = getMyPlans().find(p => String(p.id) === String(id));
+      const famItem = familyPlans.find(p => String(p.id) === String(id));
+      const current = mineItem || famItem;
+      if (!current) return;
+
+      const nextDone = !current.done;
+      if (mineItem) {
+        saveMyPlans(getMyPlans().map(p => String(p.id) === String(id) ? { ...p, done: nextDone } : p));
+      }
+      if (famItem && isOwner(famItem)) {
+        await pushFamilyPlan({ ...famItem, done: nextDone });
         await loadFamily();
+      }
+
+      if (nextDone) {
+        launchPetalsAndConfetti();
+        playDoneChime();
+        showToast("Готово! Отличная работа");
       }
       render();
     }
 
     async function unshare(id) {
       const fam = familyPlans.find(p => String(p.id) === String(id));
-      if (fam) await removeFamilyPlan(fam);
+      if (!fam || !isOwner(fam)) {
+        showToast("Убирать из семьи может только автор плана");
+        return;
+      }
+      await removeFamilyPlan(fam);
       const mine = getMyPlans().map(p => String(p.id) === String(id) ? { ...p, shared: false } : p);
       saveMyPlans(mine);
       await loadFamily();
+      showToast("Убрано из семейного портала");
+      render();
+    }
+
+    async function deleteMinePlan(id) {
+      const item = getMyPlans().find(p => String(p.id) === String(id));
+      if (!item || !isOwner(item)) {
+        showToast("Удалять можно только свой план");
+        return;
+      }
+      saveMyPlans(getMyPlans().filter(p => String(p.id) !== String(id)));
+      const fam = familyPlans.find(p => String(p.id) === String(id));
+      if (fam && isOwner(fam)) {
+        await removeFamilyPlan(fam);
+        await loadFamily();
+      }
+      showToast("План удалён");
       render();
     }
 
@@ -689,19 +899,23 @@
         box.innerHTML = `<div class="item">Пока записей на ${periodLabel[period]} (${year}) нет.</div>`;
         return;
       }
-      box.innerHTML = rows.map(item => `
-        <div class="item ${item.done ? "done" : ""}">
-          <div>
-            <strong>${escapeHtml(item.text)}</strong>
-            <div class="meta">${escapeHtml(item.author)} · ${escapeHtml(item.family_code)} · ${item.year || year} · ${item.shared ? "В семье" : "Только у меня"}</div>
+      box.innerHTML = rows.map(item => {
+        const owner = isOwner(item);
+        return `
+          <div class="item ${item.done ? "done" : ""}">
+            <div>
+              <strong>${escapeHtml(item.text)}</strong>
+              <div class="meta">${escapeHtml(item.author)} · ${escapeHtml(item.family_code)} · ${item.year || year} · ${item.shared ? "В семье" : "Только у меня"}</div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-light" onclick="toggleDone('${escapeHtml(item.id)}')">${item.done ? "Вернуть" : "Готово"}</button>
+              ${portal === "mine" && owner && !item.shared ? `<button class="btn" onclick="shareFromMine('${escapeHtml(item.id)}')">В семью</button>` : ""}
+              ${owner && item.shared ? `<button class="btn btn-warn" onclick="unshare('${escapeHtml(item.id)}')">Убрать из семьи</button>` : ""}
+              ${portal === "mine" && owner ? `<button class="btn btn-warn" onclick="deleteMinePlan('${escapeHtml(item.id)}')">Удалить</button>` : ""}
+            </div>
           </div>
-          <div class="actions">
-            <button class="btn btn-light" onclick="toggleDone('${escapeHtml(item.id)}')">${item.done ? "Вернуть" : "Готово"}</button>
-            ${portal === "mine" && !item.shared ? `<button class="btn" onclick="shareFromMine('${escapeHtml(item.id)}')">В семью</button>` : ""}
-            ${item.shared ? `<button class="btn btn-warn" onclick="unshare('${escapeHtml(item.id)}')">Убрать из семьи</button>` : ""}
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function initYears() {
@@ -714,6 +928,7 @@
       selForm.value = String(year);
     }
 
+    getOwnerId();
     initYears();
     updateInviteBox();
     setPeriod(period);
