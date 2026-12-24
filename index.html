@@ -73,10 +73,7 @@
   </div>
 
   <script>
-    const RAW_FIREBASE_URL = "https://family--planner-default-rtdb.firebaseio.com/";
-    const FIREBASE_URL = RAW_FIREBASE_URL
-      .replace("family--planner", "family-planner")
-      .replace(/\/+$/, "");
+    const FIREBASE_URL = "https://family--planner-default-rtdb.firebaseio.com";
 
     const KEY_PLANS = "sp_fb_plans_v1";
     const KEY_AUTHOR = "sp_fb_author_v1";
@@ -123,23 +120,26 @@
     async function loadFamily() {
       try {
         const res = await fetch(familyEndpoint());
-        if (!res.ok) throw new Error(res.status);
+        if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         familyPlans = data ? Object.values(data) : [];
         document.getElementById("status").textContent = "Общая база Firebase активна";
       } catch (e) {
-        document.getElementById("status").textContent = "Ошибка связи с Firebase";
+        document.getElementById("status").textContent = "Ошибка связи с Firebase (" + e.message + ")";
       }
       render();
     }
 
     async function pushFamilyPlan(item) {
       const id = encodeURIComponent(item.id);
-      await fetch(`${FIREBASE_URL}/families/${encodeURIComponent(getCode())}/${id}.json`, {
+      const res = await fetch(`${FIREBASE_URL}/families/${encodeURIComponent(getCode())}/${id}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(item)
       });
+      if (!res.ok) {
+        document.getElementById("status").textContent = "Не сохранилось в базу (HTTP " + res.status + ")";
+      }
     }
 
     async function removeFamilyPlan(id) {
