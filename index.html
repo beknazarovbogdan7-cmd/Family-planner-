@@ -284,7 +284,7 @@
       <div class="chips">
         <div class="chip">Имя: <strong id="ui-author">Не задано</strong> <button onclick="openJoinModal(false)">Изм.</button></div>
         <div class="chip">Код: <strong id="ui-code">—</strong> <button onclick="openJoinModal(false)">Код</button></div>
-        <button class="btn btn-light" id="music-btn" onclick="toggleMusic()">Музыка: выкл</button>
+        <button class="btn btn-light" id="music-btn" onclick="toggleMusic()">Джаз (1ч): выкл</button>
         <button class="btn btn-light" onclick="copyInviteLink()">Скопировать ссылку</button>
         <button class="btn btn-light" onclick="copyCodeOnly()">Код</button>
       </div>
@@ -385,10 +385,21 @@
       return id;
     }
 
-    // --- Лепестки, конфетти и музыка (Web Audio API) ---
+    // --- Лепестки, конфетти и часовой джаз (Web Audio API) ---
     let audioCtx = null;
-    let musicTimer = null;
+    let jazzBeatTimer = null;
+    let jazzClockTimer = null;
+    let jazzRemainingSec = 0;
+    let jazzBar = 0;
     let musicOn = false;
+
+    const JAZZ_DURATION_SEC = 60 * 60; // 1 час
+    const JAZZ_PROGRESSION = [
+      { bass: [146.83, 174.61, 220.00, 261.63], chord: [293.66, 349.23, 440.00, 523.25], lead: [587.33, 659.25, 523.25, 440.00] }, // Dm9
+      { bass: [196.00, 246.94, 293.66, 349.23], chord: [246.94, 349.23, 440.00, 587.33], lead: [493.88, 587.33, 659.25, 587.33] }, // G13
+      { bass: [130.81, 164.81, 196.00, 246.94], chord: [261.63, 329.63, 392.00, 493.88], lead: [523.25, 659.25, 783.99, 659.25] }, // Cmaj9
+      { bass: [220.00, 196.00, 164.81, 146.83], chord: [220.00, 261.63, 329.63, 392.00], lead: [440.00, 523.25, 587.33, 523.25] }  // Am7
+    ];
 
     function ensureAudio() {
       if (!audioCtx) {
@@ -421,42 +432,120 @@
       });
     }
 
+    function formatClock(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function playJazzBar(barIndex) {
+      if (!musicOn || !audioCtx) return;
+      const bar = JAZZ_PROGRESSION[barIndex % JAZZ_PROGRESSION.length];
+      const now = audioCtx.currentTime;
+      const barLen = 2.6;
+
+      // Мягкий аккорд электропиано (Rhodes)
+      bar.chord.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq * (1 + (Math.random() - 0.5) * 0.002);
+        filter.type = "lowpass";
+        filter.frequency.value = 1350;
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.022 / (1 + i * 0.2), now + 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + barLen);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + barLen + 0.05);
+      });
+
+      // Шагающий бас (4 доли с лёгким свингом)
+      bar.bass.forEach((freq, step) => {
+        const swingOffset = step % 2 === 1 ? 0.06 : 0;
+        const t = now + step * 0.62 + swingOffset;
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        filter.type = "lowpass";
+        filter.frequency.value = 460;
+
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.055, t + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.58);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.62);
+      });
+
+      // Редкая импровизация сверху
+      if (barIndex % 2 === 0 || Math.random() > 0.45) {
+        const note = bar.lead[Math.floor(Math.random() * bar.lead.length)];
+        const t = now + (Math.random() > 0.5 ? 0.95 : 1.75);
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = note;
+
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.02, t + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.95);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 1.0);
+      }
+    }
+
+    function stopMusic(silent) {
+      musicOn = false;
+      clearInterval(jazzBeatTimer);
+      clearInterval(jazzClockTimer);
+      jazzBeatTimer = null;
+      jazzClockTimer = null;
+      jazzRemainingSec = 0;
+      const btn = document.getElementById("music-btn");
+      btn.classList.remove("music-on");
+      btn.textContent = "Джаз (1ч): выкл";
+      if (!silent) showToast("Джаз выключен");
+    }
+
     function toggleMusic() {
       const btn = document.getElementById("music-btn");
       if (!musicOn) {
         const ctx = ensureAudio();
         if (!ctx) return;
         musicOn = true;
+        jazzRemainingSec = JAZZ_DURATION_SEC;
+        jazzBar = 0;
         btn.classList.add("music-on");
-        btn.textContent = "Музыка: вкл";
-        const chordNotes = [261.63, 329.63, 392.0, 493.88, 587.33];
-        let step = 0;
-        const playSoftNote = () => {
-          if (!musicOn || !audioCtx) return;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = "sine";
-          osc.frequency.value = chordNotes[step % chordNotes.length];
-          step++;
-          const now = audioCtx.currentTime;
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(0.025, now + 0.35);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 2.5);
-        };
-        playSoftNote();
-        musicTimer = setInterval(playSoftNote, 1800);
-        showToast("Мягкая музыка включена");
+        btn.textContent = `Джаз: ${formatClock(jazzRemainingSec)}`;
+
+        playJazzBar(jazzBar++);
+        jazzBeatTimer = setInterval(() => playJazzBar(jazzBar++), 2550);
+        jazzClockTimer = setInterval(() => {
+          jazzRemainingSec -= 1;
+          if (jazzRemainingSec <= 0) {
+            stopMusic(true);
+            showToast("Часовой джаз-сет завершён");
+            return;
+          }
+          btn.textContent = `Джаз: ${formatClock(jazzRemainingSec)}`;
+        }, 1000);
+        showToast("Включён спокойный джаз на 1 час");
       } else {
-        musicOn = false;
-        clearInterval(musicTimer);
-        musicTimer = null;
-        btn.classList.remove("music-on");
-        btn.textContent = "Музыка: выкл";
-        showToast("Музыка выключена");
+        stopMusic(false);
       }
     }
 
