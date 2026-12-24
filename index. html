@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мои и Семейные Планы</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #f4f6f9; color: #333; padding: 20px; }
+    .container { max-width: 700px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    h1 { text-align: center; margin-bottom: 20px; font-size: 24px; color: #2c3e50; }
+    
+    /* Вкладки */
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+    .tab-btn { flex: 1; padding: 12px; border: none; border-radius: 8px; background: #e9ecef; cursor: pointer; font-size: 16px; font-weight: 600; transition: 0.2s; }
+    .tab-btn.active { background: #3498db; color: #fff; }
+    
+    /* Форма добавления */
+    .input-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 25px; }
+    textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; resize: vertical; min-height: 70px; }
+    .save-btn { background: #2ecc71; color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+    .save-btn:hover { background: #27ae60; }
+
+    /* Список планов */
+    .plan-list { display: flex; flex-direction: column; gap: 12px; }
+    .plan-card { background: #fafafa; border: 1px solid #e0e0e0; padding: 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; gap: 15px; }
+    .plan-text { flex: 1; font-size: 16px; word-break: break-word; }
+    .badge { display: inline-block; font-size: 12px; padding: 3px 8px; border-radius: 12px; margin-top: 6px; font-weight: 600; }
+    .badge.private { background: #ffeaa7; color: #d35400; }
+    .badge.family { background: #d4efdf; color: #1e8449; }
+
+    /* Кнопки настроек */
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-small { padding: 6px 10px; font-size: 13px; border: none; border-radius: 6px; cursor: pointer; font-weight: 500; }
+    .btn-toggle { background: #3498db; color: #fff; }
+    .btn-delete { background: #e74c3c; color: #fff; }
+
+    /* Всплывающее окно (модалка) */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; padding: 20px; }
+    .modal { background: #fff; padding: 25px; border-radius: 12px; max-width: 400px; width: 100%; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+    .modal h2 { margin-bottom: 15px; font-size: 20px; }
+    .modal p { margin-bottom: 20px; color: #555; }
+    .modal-buttons { display: flex; gap: 10px; justify-content: center; }
+    .modal-btn { padding: 10px 18px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
+    .btn-yes { background: #2ecc71; color: #fff; }
+    .btn-no { background: #95a5a6; color: #fff; }
+    .empty-msg { text-align: center; color: #888; padding: 20px; font-style: italic; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>📅 Планировщик</h1>
+
+    <!-- Переключение порталов -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('personal')" id="tab-personal">👤 Мой портал</button>
+      <button class="tab-btn" onclick="switchTab('family')" id="tab-family">👨‍👩‍👧‍👦 Семейный портал</button>
+    </div>
+
+    <!-- Форма для нового плана (показывается только в личном портале) -->
+    <div class="input-group" id="add-plan-section">
+      <textarea id="planInput" placeholder="Напиши свой новый план..."></textarea>
+      <button class="save-btn" onclick="openShareModal()">Сохранить план</button>
+    </div>
+
+    <!-- Список планов -->
+    <div class="plan-list" id="planList"></div>
+  </div>
+
+  <!-- Модальное окно вопроса про семью -->
+  <div class="modal-overlay" id="shareModal">
+    <div class="modal">
+      <h2>Поделиться с семьей?</h2>
+      <p>Хотите ли вы, чтобы этот план появился и на общем семейном портале?</p>
+      <div class="modal-buttons">
+        <button class="modal-btn btn-yes" onclick="savePlan(true)">Да, поделиться</button>
+        <button class="modal-btn btn-no" onclick="savePlan(false)">Нет, только мне</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Загружаем планы из памяти браузера или создаем пустой список
+    let plans = JSON.parse(localStorage.getItem('my_family_plans')) || [];
+    let currentTab = 'personal';
+    let pendingText = '';
+
+    // Сохранение в localStorage
+    function persistData() {
+      localStorage.setItem('my_family_plans', JSON.stringify(plans));
+    }
+
+    // Переключение между вкладками
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById('tab-personal').classList.toggle('active', tab === 'personal');
+      document.getElementById('tab-family').classList.toggle('active', tab === 'family');
+      document.getElementById('add-plan-section').style.display = tab === 'personal' ? 'flex' : 'none';
+      renderPlans();
+    }
+
+    // Открытие окна с вопросом
+    function openShareModal() {
+      const input = document.getElementById('planInput');
+      const text = input.value.trim();
+      if (!text) {
+        alert('Сначала напиши текст плана!');
+        return;
+      }
+      pendingText = text;
+      document.getElementById('shareModal').style.display = 'flex';
+    }
+
+    // Сохранение плана после ответа Да/Нет
+    function savePlan(isShared) {
+      const newPlan = {
+        id: Date.now(),
+        text: pendingText,
+        shared: isShared
+      };
+      plans.unshift(newPlan); // добавляем в начало списка
+      persistData();
+
+      document.getElementById('planInput').value = '';
+      document.getElementById('shareModal').style.display = 'none';
+      pendingText = '';
+      renderPlans();
+    }
+
+    // Изменение видимости (если передумал)
+    function toggleShare(id) {
+      const plan = plans.find(p => p.id === id);
+      if (plan) {
+        plan.shared = !plan.shared;
+        persistData();
+        renderPlans();
+      }
+    }
+
+    // Удаление плана
+    function deletePlan(id) {
+      plans = plans.filter(p => p.id !== id);
+      persistData();
+      renderPlans();
+    }
+
+    // Отрисовка планов на экране
+    function renderPlans() {
+      const list = document.getElementById('planList');
+      list.innerHTML = '';
+
+      const filteredPlans = currentTab === 'family' 
+        ? plans.filter(p => p.shared) 
+        : plans;
+
+      if (filteredPlans.length === 0) {
+        list.innerHTML = `<div class="empty-msg">${
+          currentTab === 'family' 
+            ? 'На семейном портале пока нет общих планов.' 
+            : 'У тебя пока нет планов. Добавь первый!'
+        }</div>`;
+        return;
+      }
+
+      filteredPlans.forEach(plan => {
+        const card = document.createElement('div');
+        card.className = 'plan-card';
+
+        const badgeClass = plan.shared ? 'family' : 'private';
+        const badgeText = plan.shared ? '👨‍👩‍👧‍👦 Видно семье' : '🔒 Только мне';
+        const toggleBtnText = plan.shared ? 'Скрыть от семьи' : 'Поделиться с семьей';
+
+        card.innerHTML = `
+          <div class="plan-text">
+            <div>${plan.text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+            <span class="badge ${badgeClass}">${badgeText}</span>
+          </div>
+          <div class="actions">
+            <button class="btn-small btn-toggle" onclick="toggleShare(${plan.id})">${toggleBtnText}</button>
+            <button class="btn-small btn-delete" onclick="deletePlan(${plan.id})">Удалить</button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    // Первый запуск при загрузке страницы
+    renderPlans();
+  </script>
+</body>
+</html>
