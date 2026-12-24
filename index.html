@@ -44,7 +44,6 @@
       box-shadow: 0 36px 90px rgba(15, 14, 12, 0.42);
     }
 
-    /* Верхний бар как на референсе */
     .top-header {
       display: flex;
       flex-wrap: wrap;
@@ -54,12 +53,7 @@
       margin-bottom: 22px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
+    .brand { display: flex; align-items: center; gap: 12px; }
     .brand-mark {
       width: 42px;
       height: 42px;
@@ -72,18 +66,8 @@
       font-size: 18px;
       box-shadow: 0 10px 20px rgba(0,0,0,0.2);
     }
-
-    .brand-title {
-      font-size: 14px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      font-weight: 700;
-    }
-
-    .brand-sub {
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .brand-title { font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
 
     .pill-bar {
       display: inline-flex;
@@ -94,7 +78,6 @@
       background: rgba(255, 255, 255, 0.62);
       border: 1px solid rgba(255, 255, 255, 0.7);
     }
-
     .pill-btn {
       border: none;
       border-radius: 999px;
@@ -106,20 +89,9 @@
       color: var(--ink);
       transition: all 0.18s ease;
     }
+    .pill-btn.active { background: var(--dark-pill); color: #f8f5f0; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22); }
 
-    .pill-btn.active {
-      background: var(--dark-pill);
-      color: #f8f5f0;
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
-    }
-
-    .meta-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
+    .meta-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .chip {
       display: inline-flex;
       align-items: center;
@@ -130,28 +102,18 @@
       background: rgba(255, 255, 255, 0.72);
       border: 1px solid rgba(255,255,255,0.75);
     }
-
-    .chip button, .dark-btn {
+    .chip button {
       border: none;
       border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 12.5px;
+      padding: 4px 10px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
       background: var(--dark-pill);
       color: #f7f4ef;
     }
 
-    .chip button { padding: 4px 10px; font-size: 11.5px; }
-
-    /* Основная сетка: вертикальный док слева + тетрадный холст справа */
-    .layout {
-      display: grid;
-      grid-template-columns: 84px 1fr;
-      gap: 20px;
-      align-items: start;
-    }
-
+    .layout { display: grid; grid-template-columns: 84px 1fr; gap: 20px; align-items: start; }
     .dock {
       position: sticky;
       top: 20px;
@@ -165,7 +127,6 @@
       border: 1px solid rgba(255, 255, 255, 0.75);
       box-shadow: 0 16px 32px rgba(24, 21, 18, 0.12);
     }
-
     .dock-btn {
       width: 56px;
       height: 56px;
@@ -183,14 +144,9 @@
       font-weight: 700;
       transition: all 0.16s ease;
     }
-
     .dock-btn span:first-child { font-size: 17px; }
     .dock-btn:hover { background: rgba(28, 27, 25, 0.08); }
-    .dock-btn.active {
-      background: var(--dark-pill);
-      color: #f7f4ef;
-      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
-    }
+    .dock-btn.active { background: var(--dark-pill); color: #f7f4ef; box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25); }
 
     .years-popover {
       display: none;
@@ -207,14 +163,7 @@
       z-index: 40;
     }
     .years-popover.open { display: block; }
-
-    .years-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-top: 8px;
-    }
-
+    .years-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
     .year-chip {
       border: none;
       border-radius: 12px;
@@ -227,7 +176,6 @@
     }
     .year-chip.active { background: var(--dark-pill); color: #fff; }
 
-    /* Тетрадный лист в стиле референса */
     .paper {
       position: relative;
       padding: 30px 32px 34px 62px;
@@ -253,7 +201,6 @@
       color: #f7f4ef;
     }
     .banner.visible { display: flex; }
-
     .code-tag {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       padding: 4px 10px;
@@ -263,46 +210,12 @@
       margin: 0 6px;
     }
 
-    .hero-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 16px;
-      margin-bottom: 20px;
-    }
+    .hero-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+    .eyebrow { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+    h1.title { margin: 0; font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(30px, 4.2vw, 48px); line-height: 1.05; letter-spacing: -0.02em; }
+    .subtitle { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
 
-    .eyebrow {
-      font-size: 11px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 700;
-    }
-
-    h1.title {
-      margin: 0;
-      font-family: Georgia, "Times New Roman", serif;
-      font-weight: 400;
-      font-size: clamp(30px, 4.2vw, 48px);
-      line-height: 1.05;
-      letter-spacing: -0.02em;
-    }
-
-    .subtitle {
-      margin: 8px 0 0;
-      font-size: 14px;
-      color: var(--muted);
-    }
-
-    .composer {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 10px;
-      margin-bottom: 24px;
-    }
-
+    .composer { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-bottom: 24px; }
     .composer input {
       padding: 14px 20px;
       border-radius: 999px;
@@ -312,24 +225,13 @@
       color: var(--ink);
       outline: none;
     }
-
     .composer input:focus { border-color: var(--dark-pill); }
 
-    .btn-pill {
-      border: none;
-      border-radius: 999px;
-      padding: 12px 22px;
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.12s ease;
-    }
-    .btn-pill:active { transform: scale(0.98); }
+    .btn-pill { border: none; border-radius: 999px; padding: 12px 22px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
     .btn-dark { background: var(--dark-pill); color: #f7f4ef; }
     .btn-soft { background: rgba(255, 255, 255, 0.78); color: var(--ink); border: 1px solid rgba(28,27,25,0.14); }
 
     .list { display: flex; flex-direction: column; gap: 12px; }
-
     .item {
       display: flex;
       justify-content: space-between;
@@ -341,34 +243,20 @@
       border: 1px solid rgba(255, 255, 255, 0.85);
       box-shadow: 0 12px 24px rgba(24, 21, 18, 0.08);
     }
-
     .item-text { font-size: 16px; font-weight: 600; }
     .item-text.done { text-decoration: line-through; color: var(--muted); }
     .item-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; font-size: 12px; color: var(--muted); }
     .tag { padding: 3px 10px; border-radius: 999px; background: rgba(28,27,25,0.06); }
 
     .item-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .act {
-      border: none;
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .act { border: none; border-radius: 999px; padding: 8px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
     .act-done { background: var(--dark-pill); color: #fff; }
     .act-edit { background: rgba(28,27,25,0.1); color: var(--ink); }
     .act-unshare { background: #8c4a3c; color: #fff; }
     .act-share { background: #3f5c4d; color: #fff; }
     .act-del { background: rgba(160, 48, 38, 0.14); color: #8c231a; }
 
-    .empty {
-      padding: 36px 20px;
-      text-align: center;
-      border-radius: 22px;
-      background: rgba(255, 255, 255, 0.58);
-      color: var(--muted);
-    }
+    .empty { padding: 36px 20px; text-align: center; border-radius: 22px; background: rgba(255, 255, 255, 0.58); color: var(--muted); }
 
     .modal-backdrop {
       position: fixed;
@@ -381,15 +269,7 @@
       padding: 16px;
     }
     .modal-backdrop.open { display: grid; }
-
-    .modal {
-      width: 100%;
-      max-width: 440px;
-      padding: 26px;
-      border-radius: 28px;
-      background: var(--sand);
-      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
-    }
+    .modal { width: 100%; max-width: 440px; padding: 26px; border-radius: 28px; background: var(--sand); box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35); }
     .modal h3 { margin: 0 0 8px; font-family: Georgia, serif; font-weight: 400; font-size: 26px; }
     .modal p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
     .modal label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: var(--muted); }
@@ -405,14 +285,7 @@
     .modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 
     #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 100; overflow: hidden; }
-    .piece {
-      position: absolute;
-      top: -20px;
-      width: 9px;
-      height: 15px;
-      border-radius: 3px;
-      animation: drop 1.3s ease-out forwards;
-    }
+    .piece { position: absolute; top: -20px; width: 9px; height: 15px; border-radius: 3px; animation: drop 1.3s ease-out forwards; }
     @keyframes drop {
       0% { transform: translateY(0) rotate(0deg); opacity: 1; }
       100% { transform: translateY(105vh) rotate(640deg); opacity: 0; }
@@ -499,7 +372,6 @@
     </div>
   </div>
 
-  <!-- Модалка имени и кода семьи -->
   <div class="modal-backdrop" id="identity-modal">
     <div class="modal">
       <h3>Вход в семейное пространство</h3>
@@ -515,7 +387,6 @@
     </div>
   </div>
 
-  <!-- Модалка выбора: поделиться или оставить себе -->
   <div class="modal-backdrop" id="share-modal">
     <div class="modal">
       <h3>Поделиться планом с семьёй?</h3>
@@ -528,7 +399,12 @@
   </div>
 
   <script>
-    const CLOUD_CONFIG = { enabled: false, url: "", anonKey: "", table: "plans" };
+    const CLOUD_CONFIG = {
+      enabled: true,
+      url: "https://encjburwdsyrttjdqaf.supabase.co",
+      anonKey: "ВСТАВЬ_СЮДА_PUBLISHABLE_KEY",
+      table: "plans"
+    };
     const YEARS = [2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035];
     const TITLES = {
       day: "Планы на день",
@@ -541,6 +417,12 @@
     const KEY_STATE = "spaces_planner_state_v1";
     const KEY_AUTHOR = "spaces_planner_author_v1";
     const KEY_CODE = "spaces_planner_code_v1";
+
+    // Подхватываем код семьи из ссылки вида ?code=БАЙДАН
+    const urlCode = new URLSearchParams(location.search).get("code");
+    if (urlCode && urlCode.trim()) {
+      localStorage.setItem(KEY_CODE, urlCode.trim().toUpperCase());
+    }
 
     let plans = loadPlans();
     let pendingText = "";
@@ -580,7 +462,9 @@
     }
 
     function copyInvite() {
-      const msg = `Ссылка: ${location.href}\nКод семьи: ${getCode()}`;
+      const baseUrl = `${location.origin}${location.pathname}`;
+      const inviteUrl = `${baseUrl}?code=${encodeURIComponent(getCode())}`;
+      const msg = `Ссылка: ${inviteUrl}\nКод семьи: ${getCode()}`;
       navigator.clipboard?.writeText(msg);
       alert("Скопировано:\n" + msg);
     }
@@ -590,16 +474,8 @@
       if (yearsOpen && !period.startsWith("year-")) period = "year-2027";
       render();
     }
-    function selectPeriod(p) {
-      period = p;
-      yearsOpen = false;
-      render();
-    }
-    function setPortal(p) {
-      portal = p;
-      if (p === "family") syncFetch();
-      render();
-    }
+    function selectPeriod(p) { period = p; yearsOpen = false; render(); }
+    function setPortal(p) { portal = p; if (p === "family") syncFetch(); render(); }
 
     function onSubmitPlan(e) {
       e.preventDefault();
@@ -669,8 +545,12 @@
       render();
     }
 
+    function cloudReady() {
+      return CLOUD_CONFIG.enabled && CLOUD_CONFIG.url && CLOUD_CONFIG.anonKey && !CLOUD_CONFIG.anonKey.includes("ВСТАВЬ_");
+    }
+
     async function syncFetch() {
-      if (!CLOUD_CONFIG.enabled || !CLOUD_CONFIG.url || !CLOUD_CONFIG.anonKey) return;
+      if (!cloudReady()) return;
       try {
         const res = await fetch(`${CLOUD_CONFIG.url}/rest/v1/${CLOUD_CONFIG.table}?family_code=eq.${encodeURIComponent(getCode())}&shared=eq.true&select=*`, {
           headers: { apikey: CLOUD_CONFIG.anonKey, Authorization: `Bearer ${CLOUD_CONFIG.anonKey}` }
@@ -685,7 +565,7 @@
     }
 
     async function syncUpsert(item) {
-      if (!CLOUD_CONFIG.enabled || !CLOUD_CONFIG.url || !CLOUD_CONFIG.anonKey) return;
+      if (!cloudReady()) return;
       try {
         await fetch(`${CLOUD_CONFIG.url}/rest/v1/${CLOUD_CONFIG.table}?on_conflict=id`, {
           method: "POST",
@@ -701,7 +581,7 @@
     }
 
     async function syncDelete(id) {
-      if (!CLOUD_CONFIG.enabled || !CLOUD_CONFIG.url || !CLOUD_CONFIG.anonKey) return;
+      if (!cloudReady()) return;
       try {
         await fetch(`${CLOUD_CONFIG.url}/rest/v1/${CLOUD_CONFIG.table}?id=eq.${encodeURIComponent(id)}`, {
           method: "DELETE",
@@ -730,7 +610,7 @@
 
     function render() {
       const code = getCode();
-      document.getElementById("sync-label").textContent = CLOUD_CONFIG.enabled ? "Общая база активна" : "Локальный режим";
+      document.getElementById("sync-label").textContent = cloudReady() ? "Общая база активна" : "Локальный режим";
       document.getElementById("ui-author").textContent = getAuthor() || "Гость";
       document.getElementById("ui-code").textContent = code;
       document.getElementById("banner-code").textContent = code;
